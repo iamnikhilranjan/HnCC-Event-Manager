@@ -5,7 +5,7 @@ import { CreateEvent } from "./CreateEvent";
 import { EventLifecycle } from "./EventLifecycle";
 import { eventRequest } from "./eventApi";
 
-type Event = { id: string; name: string; slug?: string; status?: "draft" | "open" | "closed"; start_date?: string | null };
+type Event = { id: string; name: string; slug?: string; status?: "draft" | "open" | "closed"; start_date?: string | null; end_date?: string | null };
 
 function urlEventSlug() {
   return /^\/e\/([a-z0-9]+(?:-[a-z0-9]+)*)\/settings\/?$/.exec(window.location.pathname)?.[1];
@@ -186,9 +186,10 @@ export function EventVolunteers({ projectUrl, headers, admin }: {
             {!!available.length && <button disabled={!selected.length || busy}>{messages.assign}</button>}
 
           </form>
-          <AttendanceWindows key={`${eventId}:${currentEvent.start_date ?? ""}`}
+          <AttendanceWindows key={`${eventId}:${currentEvent.start_date ?? ""}:${currentEvent.end_date ?? ""}`}
             eventId={eventId} projectUrl={projectUrl} headers={headers}
-            needsDates={currentEvent.status === "draft" && !currentEvent.start_date}
+            canEditDates={currentEvent.status === "draft"}
+            startDate={currentEvent.start_date ?? null} endDate={currentEvent.end_date ?? null}
             onDatesConfigured={() => refreshEvents(eventId)} />
           {currentEvent.status && <EventLifecycle key={`${eventId}:${currentEvent.status}`}
             status={currentEvent.status} eventId={eventId} projectUrl={projectUrl} headers={headers}

@@ -11,19 +11,23 @@ type EventDay = {
 };
 const messages = copy.schedule;
 
-export function AttendanceWindows({ eventId, projectUrl, headers, needsDates, onDatesConfigured }: {
+export function AttendanceWindows({ eventId, projectUrl, headers, canEditDates, startDate, endDate, onDatesConfigured }: {
   eventId: string;
   projectUrl: string;
   headers: HeadersInit;
-  needsDates: boolean;
+  canEditDates: boolean;
+  startDate: string | null;
+  endDate: string | null;
   onDatesConfigured: () => Promise<void>;
 }) {
+  const [editingDates, setEditingDates] = useState(!startDate);
   const [days, setDays] = useState<EventDay[]>([]);
   const [selected, setSelected] = useState(1);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const day = days.find((item) => item.day_no === selected);
+  const configured = days.filter((item) => item.opens_local !== null).length;
 
   useEffect(() => {
     let active = true;
@@ -63,11 +67,25 @@ export function AttendanceWindows({ eventId, projectUrl, headers, needsDates, on
   return (
     <section className="attendance-windows" aria-labelledby="attendance-windows-heading">
       <h3 id="attendance-windows-heading">{messages.title}</h3>
-      {day && needsDates && <EventDates eventId={eventId} projectUrl={projectUrl} headers={headers}
-        days={days.length} timezone={day.timezone} onSaved={onDatesConfigured} />}
-      {day && (
-        <form className="invite__form" onSubmit={save}>
-          <small>{messages.timezone} · {day.timezone}</small>
+      {day && <p className="attendance-windows__status">
+        {messages.timezone} · {day.timezone} · {configured === days.length ? messages.ready : messages.progress(configured, days.length)}
+      </p>}
+      {day && canEditDates && editingDates && <EventDates eventId={eventId} projectUrl={projectUrl} headers={headers}
+        days={days} startDate={startDate} endDate={endDate}
+        onCancel={startDate ? () => setEditingDates(false) : undefined}
+        onSaved={async () => {
+          await onDatesConfigured();
+          try {
+            const updated = await eventRequest<EventDay[]>(projectUrl, headers, "rpc/attendance_schedule", { p_event_id: eventId });
+            setDays(updated);
+            if (!updated.some((item) => item.day_no === selected)) setSelected(1);
+          } catch {
+            setError(messages.error);
+          }
+          setEditingDates(false);
+        }} />}
+      {day && (!canEditDates || !editingDates) && (
+        <form className="invite__form attendance-windows__form" onSubmit={save}>
           <label htmlFor="attendance-day">{messages.day}</label>
           <div className="event-select">
             <select id="attendance-day" value={selected} disabled={busy} onChange={(event) => {
@@ -86,11 +104,19 @@ export function AttendanceWindows({ eventId, projectUrl, headers, needsDates, on
             <label>{messages.opens}<input name="opens" type="datetime-local" defaultValue={day.opens_local ?? ""} required disabled={busy} /></label>
             <label>{messages.closes}<input name="closes" type="datetime-local" defaultValue={day.closes_local ?? ""} required disabled={busy} /></label>
           </div>
-          <button type="submit" disabled={busy}>{busy ? messages.saving : messages.save}</button>
+          <div className="mfa__actions attendance-windows__actions">
+            <button type="submit" disabled={busy}>{busy ? messages.saving : messages.save}</button>
+            {canEditDates && <button type="button" className="mfa__secondary" disabled={busy}
+              onClick={() => {
+                setNotice("");
+                setError("");
+                setEditingDates(true);
+              }}>{messages.editDates}</button>}
+          </div>
+          {notice && <p className="attendance-windows__feedback" role="status">{notice}</p>}
         </form>
       )}
       {error && <p role="alert">{error}</p>}
-      {notice && <p role="status">{notice}</p>}
     </section>
   );
 }

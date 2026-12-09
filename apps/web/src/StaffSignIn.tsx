@@ -105,7 +105,14 @@ export function StaffSignIn() {
 
   return (
     <section className="staff" aria-labelledby="staff-heading">
-      <h2 id="staff-heading">{session ? (session.role === "volunteer" ? messages.volunteer : messages.admin) : messages.title}</h2>
+      <div className="staff__heading">
+        <h2 id="staff-heading">{session ? (session.role === "volunteer" ? messages.volunteer : messages.admin) : messages.title}</h2>
+        {session && (session.role === "volunteer" || session.verified) && (
+          <div className="invite__form mfa__actions">
+            <button type="button" className="mfa__secondary" onClick={signOut}>{messages.signOut}</button>
+          </div>
+        )}
+      </div>
       {session ? (
         <>
           {session.role === "volunteer" && (
@@ -123,9 +130,6 @@ export function StaffSignIn() {
                 current === session ? { ...current, accessToken, verified: true } : current)}
             />
           ))}
-          {(session.role === "volunteer" || session.verified) && (
-            <div className="invite__form"><button onClick={signOut}>{messages.signOut}</button></div>
-          )}
         </>
       ) : (
         <form className="invite__form" onSubmit={signIn}>

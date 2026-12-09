@@ -43,3 +43,8 @@ event dates**. The action fills only missing windows and preserves the draft's
 roster and existing windows. Confirmed event dates still need to be entered.
 Adding volunteers by invitation remains open M1 work.
 CSV mapping belongs to M2. Individual and bulk QR sending belong to M4.
+
+Draft date setup accepts an explicit end date. Extending a draft fills newly
+added days with the selected default hours. Shortening requires confirmation
+if saved windows fall outside the new range, and stores their previous values
+in the audit log. Attendance settings show how many event days have windows.
