@@ -9,4 +9,6 @@ test("the foundation shell identifies the app and current event", () => {
   expect(html).toContain(copy.appName);
   expect(html).toContain(`<h1>${copy.eventName}</h1>`);
   expect(html).toContain("<main");
+  expect(html).toContain(copy.staff.title);
+  expect(html.toLowerCase()).toContain('autocomplete="current-password"');
 });

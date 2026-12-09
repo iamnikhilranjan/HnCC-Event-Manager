@@ -102,3 +102,16 @@ body {
 .invite__form small {
   color: var(--text-muted);
 }
+
+.staff {
+  margin-block-start: clamp(2rem, 6vw, 4rem);
+}
+
+.staff h2 {
+  font-size: 1.5rem;
+  margin-block: 0 1rem;
+}
+
+.staff .invite__form label:not(:first-child) {
+  margin-block-start: 0.5rem;
+}

@@ -1,4 +1,5 @@
 import { copy } from "./copy";
+import { StaffSignIn } from "./StaffSignIn";
 import { Invite, type Invitation } from "./Invite";
 
 export function App({ invitation }: { invitation?: Invitation }) {
@@ -14,6 +15,7 @@ export function App({ invitation }: { invitation?: Invitation }) {
           <>
             <p>{copy.clubName}</p>
             <h1>{copy.eventName}</h1>
+            <StaffSignIn />
           </>
         )}
       </main>

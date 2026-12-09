@@ -1,0 +1,109 @@
+import { useState, type FormEvent } from "react";
+import { copy } from "./copy";
+
+const messages = copy.staff;
+const projectUrl = import.meta.env.VITE_SUPABASE_URL;
+const publishableKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+type StaffSession = {
+  accessToken: string;
+  role: "admin" | "volunteer";
+};
+
+function authHeaders(accessToken?: string) {
+  return {
+    apikey: publishableKey,
+    "Content-Type": "application/json",
+    ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+  };
+}
+
+async function revokeSession(accessToken: string) {
+  await fetch(new URL("/auth/v1/logout?scope=local", projectUrl), {
+    method: "POST",
+    headers: authHeaders(accessToken),
+  }).catch(() => undefined);
+}
+
+export function StaffSignIn() {
+  const [session, setSession] = useState<StaffSession | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function signIn(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    const form = event.currentTarget;
+    const fields = new FormData(form);
+    const email = fields.get("email");
+    const password = fields.get("password");
+    if (typeof email !== "string" || typeof password !== "string") return;
+    setBusy(true);
+    setError("");
+    let accessToken: string | undefined;
+
+    try {
+      if (!projectUrl || !publishableKey) throw new Error("Missing Auth configuration");
+      const credentials = await fetch(new URL("/auth/v1/token?grant_type=password", projectUrl), {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({ email: email.trim(), password }),
+      });
+      if ([400, 401, 422].includes(credentials.status)) {
+        setError(messages.invalid);
+        return;
+      }
+      if (!credentials.ok) throw new Error("Authentication failed");
+
+      const auth: { access_token?: string } = await credentials.json();
+      if (!auth.access_token) throw new Error("Missing access token");
+      accessToken = auth.access_token;
+      const profile = await fetch(new URL("/rest/v1/profiles?select=role", projectUrl), {
+        headers: authHeaders(accessToken),
+        cache: "no-store",
+      });
+      if (!profile.ok) throw new Error("Profile lookup failed");
+      const rows: { role?: unknown }[] = await profile.json();
+      const role = rows[0]?.role;
+      if (role !== "admin" && role !== "volunteer") {
+        await revokeSession(accessToken);
+        setError(messages.noAccess);
+        return;
+      }
+      form.reset();
+      setSession({ accessToken, role });
+    } catch {
+      if (accessToken) await revokeSession(accessToken);
+      setError(messages.unavailable);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function signOut() {
+    if (!session) return;
+    setSession(null);
+    void revokeSession(session.accessToken);
+  }
+
+  return (
+    <section className="staff" aria-labelledby="staff-heading">
+      <h2 id="staff-heading">{session?.role === "volunteer" ? messages.volunteer : messages.title}</h2>
+      {session ? (
+        <>
+          <p role="status">{session.role === "admin" ? messages.adminMfa : messages.volunteerStatus}</p>
+          <div className="invite__form"><button onClick={signOut}>{messages.signOut}</button></div>
+        </>
+      ) : (
+        <form className="invite__form" onSubmit={signIn}>
+          <label htmlFor="staff-email">{messages.email}</label>
+          <input id="staff-email" name="email" type="email" autoComplete="username" required disabled={busy} />
+          <label htmlFor="staff-password">{messages.password}</label>
+          <input id="staff-password" name="password" type="password" autoComplete="current-password" required disabled={busy} />
+          {error && <p role="alert">{error}</p>}
+          <button disabled={busy}>{busy ? messages.signingIn : messages.signIn}</button>
+        </form>
+      )}
+    </section>
+  );
+}
