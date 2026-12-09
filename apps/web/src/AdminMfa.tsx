@@ -5,7 +5,6 @@ export type Authenticator = {
   id: string;
   factor_type: string;
   status: string;
-  friendly_name?: string;
 };
 
 type Props = {
@@ -19,7 +18,7 @@ type Props = {
 const messages = copy.access;
 
 export function AdminMfa({ projectUrl, headers, authenticators, onVerified, onSignOut }: Props) {
-  const factors = authenticators.filter((item) => item.factor_type === "totp" && item.status === "verified");
+  const factor = authenticators.find((item) => item.factor_type === "totp" && item.status === "verified");
   const [enrollment, setEnrollment] = useState<{ id: string; secret: string; qrCode?: string }>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -62,7 +61,7 @@ export function AdminMfa({ projectUrl, headers, authenticators, onVerified, onSi
     if (busy) return;
     const form = event.currentTarget;
     const values = new FormData(form);
-    const id = enrollment?.id ?? values.get("factor");
+    const id = enrollment?.id ?? factor?.id;
     const code = values.get("code");
     if (typeof id !== "string" || typeof code !== "string" || !/^\d{6}$/.test(code)) return;
     setBusy(true);
@@ -104,15 +103,8 @@ export function AdminMfa({ projectUrl, headers, authenticators, onVerified, onSi
           </details>
         </div>
       )}
-      {factors.length || enrollment ? (
+      {factor || enrollment ? (
         <form className="invite__form" onSubmit={verify}>
-          {!enrollment && (
-            <select name="factor" aria-label={messages.mfaTitle} disabled={busy}>
-              {factors.map((factor, index) => (
-                <option key={factor.id} value={factor.id}>{factor.friendly_name ?? `${messages.mfaTitle} ${index + 1}`}</option>
-              ))}
-            </select>
-          )}
           <label htmlFor="mfa-code">{messages.mfaCode}</label>
           <input id="mfa-code" name="code" inputMode="numeric" autoComplete="one-time-code"
             pattern="[0-9]{6}" maxLength={6} required disabled={busy} />
