@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { copy } from "./copy";
 import { eventRequest } from "./eventApi";
+import { EventDates } from "./EventDates";
 
 type EventDay = {
   day_no: number;
@@ -10,10 +11,12 @@ type EventDay = {
 };
 const messages = copy.schedule;
 
-export function AttendanceWindows({ eventId, projectUrl, headers }: {
+export function AttendanceWindows({ eventId, projectUrl, headers, needsDates, onDatesConfigured }: {
   eventId: string;
   projectUrl: string;
   headers: HeadersInit;
+  needsDates: boolean;
+  onDatesConfigured: () => Promise<void>;
 }) {
   const [days, setDays] = useState<EventDay[]>([]);
   const [selected, setSelected] = useState(1);
@@ -60,6 +63,8 @@ export function AttendanceWindows({ eventId, projectUrl, headers }: {
   return (
     <section className="attendance-windows" aria-labelledby="attendance-windows-heading">
       <h3 id="attendance-windows-heading">{messages.title}</h3>
+      {day && needsDates && <EventDates eventId={eventId} projectUrl={projectUrl} headers={headers}
+        days={days.length} timezone={day.timezone} onSaved={onDatesConfigured} />}
       {day && (
         <form className="invite__form" onSubmit={save}>
           <small>{messages.timezone} · {day.timezone}</small>

@@ -87,6 +87,9 @@ export const copy = {
     invalid: "Choose a closing time after the opening time.",
     overlap: "This window overlaps another event day.",
     error: "Could not load or save the schedule. Try again.",
+    configure: "Set event dates",
+    configureHint: "Choose a start date and default hours for any days without a window. Existing windows are kept.",
+    scheduleConflict: "The dates conflict with an existing window. Check the start date and saved windows.",
   },
   invite: {
     title: "Set your staff password",

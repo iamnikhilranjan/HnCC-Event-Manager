@@ -38,6 +38,8 @@ closing, reopening with a reason, and archiving are audited. Event staff
 assignments survive the schema migration, and archived assignments and
 attendance windows are read-only.
 
-The existing Code Camp draft still needs confirmed dates. Editing the dates
-of an existing draft and adding volunteers by invitation remain open M1 work.
+The existing Code Camp draft can be dated using **Attendance windows → Set
+event dates**. The action fills only missing windows and preserves the draft's
+roster and existing windows. Confirmed event dates still need to be entered.
+Adding volunteers by invitation remains open M1 work.
 CSV mapping belongs to M2. Individual and bulk QR sending belong to M4.
