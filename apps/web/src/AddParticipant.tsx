@@ -2,20 +2,23 @@ import { useRef, useState, type FormEvent } from "react";
 import { copy } from "./copy";
 import { ApiError, eventRequest } from "./eventApi";
 import type { ParticipantList, Status } from "./Participants";
+import { runEmailWorker } from "./SendQr";
 
 const messages = copy.addParticipant;
 const fields = copy.profile.fields;
 type Match = { id: string; participant_code: string; name: string; email: string; roll_no: string | null; status: Status };
 type Result = { code: "added"; id: string; participant_code: string } | { code: "duplicate" | "shared_email"; matches: Match[] };
 
-export function AddParticipant({ eventId, projectUrl, headers, list, onCancel, onOpen, onAdded }: {
+export function AddParticipant({ eventId, eventOpen, projectUrl, headers, list, onCancel, onOpen, onAdded }: {
   eventId: string;
+  eventOpen: boolean;
   projectUrl: string;
   headers: HeadersInit;
   list: ParticipantList;
   onCancel: () => void;
   onOpen: (id: string) => void;
-  onAdded: (id: string, code: string) => void;
+  /** `queued` is undefined when no email was requested. */
+  onAdded: (id: string, code: string, queued?: boolean) => void;
 }) {
   const form = useRef<HTMLFormElement>(null);
   const [busy, setBusy] = useState(false);
@@ -38,8 +41,19 @@ export function AddParticipant({ eventId, projectUrl, headers, list, onCancel, o
       const result = await eventRequest<Result>(projectUrl, headers, "rpc/admin_add_participant", {
         p_event_id: eventId, p_fields: participant, p_session_ids: values.getAll("session"), p_allow_shared_email: allowSharedEmail,
       });
-      if (result.code === "added") onAdded(result.id, result.participant_code);
-      else setConflict(result);
+      if (result.code !== "added") {
+        setConflict(result);
+        return;
+      }
+      if (values.get("send") !== "on") {
+        onAdded(result.id, result.participant_code);
+        return;
+      }
+      const queued = await eventRequest(projectUrl, headers, "rpc/admin_send_qr", {
+        p_event_id: eventId, p_mode: "ids", p_ids: [result.id], p_confirm_count: 1,
+      }).then(() => true, () => false);
+      if (queued) void runEmailWorker(projectUrl, headers).catch(() => undefined);
+      onAdded(result.id, result.participant_code, queued);
     } catch (failure) {
       const field = failure instanceof ApiError && failure.message === "22023" ? failure.detail : undefined;
       setError(field && field in fields ? copy.profile.invalid(fields[field as keyof typeof fields].toLowerCase())
@@ -75,6 +89,9 @@ export function AddParticipant({ eventId, projectUrl, headers, list, onCancel, o
             <label className="roster-option" key={id}><input type="checkbox" name="session" value={id} />{name}</label>
           ))}
         </fieldset>
+      )}
+      {eventOpen && (
+        <label className="roster-option"><input type="checkbox" name="send" disabled={busy} />{messages.sendNow}</label>
       )}
       {conflict && (
         <div role="alert" className="add-participant__conflict">

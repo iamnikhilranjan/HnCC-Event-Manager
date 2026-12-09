@@ -225,9 +225,13 @@ export function Participants({ eventId, eventStatus, projectUrl, headers }: {
           {messages.add}</button></div>
       )}
       {view.add && list && (
-        <AddParticipant eventId={eventId} projectUrl={projectUrl} headers={headers} list={list}
+        <AddParticipant eventId={eventId} eventOpen={eventStatus === "open"} projectUrl={projectUrl} headers={headers} list={list}
           onCancel={() => openView({})} onOpen={(id) => openView({ participant: id })}
-          onAdded={(id, code) => { setNotice(copy.addParticipant.added(code)); reload(); openView({ participant: id }); }} />
+          onAdded={(id, code, queued) => {
+            setNotice(queued === undefined ? copy.addParticipant.added(code)
+              : queued ? copy.addParticipant.addedAndQueued(code) : copy.addParticipant.addedNotQueued(code));
+            reload(); openView({ participant: id });
+          }} />
       )}
 
       {selection.size > 0 && (

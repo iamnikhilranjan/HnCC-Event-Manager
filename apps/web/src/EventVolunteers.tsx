@@ -6,18 +6,19 @@ import { CsvMapping } from "./CsvMapping";
 import { EventLifecycle } from "./EventLifecycle";
 import { InviteVolunteer } from "./InviteVolunteer";
 import { Participants } from "./Participants";
+import { SendQr } from "./SendQr";
 import { eventRequest } from "./eventApi";
 
 type Event = { id: string; name: string; slug?: string; status?: "draft" | "open" | "closed"; start_date?: string | null; end_date?: string | null };
 
 function urlEventSlug() {
-  return /^\/e\/([a-z0-9]+(?:-[a-z0-9]+)*)\/(?:settings|import|participants)\/?$/.exec(window.location.pathname)?.[1];
+  return /^\/e\/([a-z0-9]+(?:-[a-z0-9]+)*)\/(?:settings|import|participants|send)\/?$/.exec(window.location.pathname)?.[1];
 }
 
-type Section = "settings" | "import" | "participants";
+type Section = "settings" | "import" | "participants" | "send";
 function urlSection(): Section {
   if (typeof window === "undefined") return "settings";
-  const match = /\/(import|participants)\/?$/.exec(window.location.pathname);
+  const match = /\/(import|participants|send)\/?$/.exec(window.location.pathname);
   return (match?.[1] as Section | undefined) ?? "settings";
 }
 
@@ -195,6 +196,9 @@ export function EventVolunteers({ projectUrl, headers, admin }: {
           <button type="button" className={section === "participants" ? undefined : "mfa__secondary"}
             aria-current={section === "participants" ? "page" : undefined}
             onClick={() => chooseEvent(currentEvent, "participants")}>{copy.participants.title}</button>
+          <button type="button" className={section === "send" ? undefined : "mfa__secondary"}
+            aria-current={section === "send" ? "page" : undefined}
+            onClick={() => chooseEvent(currentEvent, "send")}>{copy.sendQr.title}</button>
           <button type="button" className={section === "import" ? undefined : "mfa__secondary"}
             aria-current={section === "import" ? "page" : undefined}
             onClick={() => chooseEvent(currentEvent, "import")}>{copy.csv.title}</button>
@@ -203,6 +207,9 @@ export function EventVolunteers({ projectUrl, headers, admin }: {
       {admin && !creating && currentEvent && section === "participants" && (
         <Participants key={eventId} eventId={eventId} eventStatus={currentEvent.status ?? "draft"}
           projectUrl={projectUrl} headers={headers} />
+      )}
+      {admin && !creating && currentEvent && section === "send" && (
+        <SendQr key={eventId} eventId={eventId} event={currentEvent} projectUrl={projectUrl} headers={headers} />
       )}
       {admin && !creating && currentEvent && section === "import" && (
         <CsvMapping key={eventId} eventId={eventId} projectUrl={projectUrl} headers={headers} />

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { copy } from "./copy";
 import { ApiError, eventRequest } from "./eventApi";
+import { ProfileEmail } from "./ProfileEmail";
 import { appliesTo, type Action, type Status } from "./Participants";
 
 const messages = copy.profile;
@@ -206,6 +207,10 @@ export function ParticipantProfile({ participantId, projectUrl, headers, onBack 
       )}
       {error && <p role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}
+
+      <ProfileEmail key={`${participant.status}:${participant.email}`} participantId={participant.id} eventId={event.id}
+        eventOpen={event.status === "open"} email={participant.email} timezone={event.timezone}
+        projectUrl={projectUrl} headers={headers} />
 
       <h4>{messages.history}</h4>
       {!profile.history.length ? <p>{messages.noHistory}</p> : (
