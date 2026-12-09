@@ -13,13 +13,14 @@ type Props = {
   headers: HeadersInit;
   authenticators: Authenticator[];
   onVerified: (accessToken: string) => void;
+  onSignOut: () => void;
 };
 
 const messages = copy.staff;
 
-export function AdminMfa({ projectUrl, headers, authenticators, onVerified }: Props) {
+export function AdminMfa({ projectUrl, headers, authenticators, onVerified, onSignOut }: Props) {
   const factors = authenticators.filter((item) => item.factor_type === "totp" && item.status === "verified");
-  const [enrollment, setEnrollment] = useState<{ id: string; secret: string }>();
+  const [enrollment, setEnrollment] = useState<{ id: string; secret: string; qrCode?: string }>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -39,10 +40,16 @@ export function AdminMfa({ projectUrl, headers, authenticators, onVerified }: Pr
     setBusy(true);
     setError("");
     try {
-      const result = await post<{ id: string; totp: { secret: string } }>(
-        "/auth/v1/factors", { factor_type: "totp" },
+      const result = await post<{ id: string; totp: { secret: string; qr_code?: string } }>(
+        "/auth/v1/factors", { factor_type: "totp", issuer: copy.appName },
       );
-      setEnrollment({ id: result.id, secret: result.totp.secret });
+      setEnrollment({
+        id: result.id,
+        secret: result.totp.secret,
+        qrCode: result.totp.qr_code
+          ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(result.totp.qr_code)}`
+          : undefined,
+      });
     } catch {
       setError(messages.unavailable);
     } finally {
@@ -80,9 +87,23 @@ export function AdminMfa({ projectUrl, headers, authenticators, onVerified }: Pr
   }
 
   return (
-    <div className="invite__form">
+    <div className="invite__form mfa">
       <h3>{messages.mfaTitle}</h3>
-      {enrollment && <p>{messages.mfaSetup} <code>{enrollment.secret}</code></p>}
+      {enrollment && (
+        <div className="mfa__setup">
+          {enrollment.qrCode && (
+            <>
+              <p>{messages.mfaSetup}</p>
+              <img className="mfa__qr" src={enrollment.qrCode} alt={messages.mfaQrAlt} width={232} height={232} />
+            </>
+          )}
+          <details className="mfa__manual" open={!enrollment.qrCode}>
+            <summary>{messages.mfaManual}</summary>
+            <p>{messages.mfaKeyHint}</p>
+            <code>{enrollment.secret}</code>
+          </details>
+        </div>
+      )}
       {factors.length || enrollment ? (
         <form className="invite__form" onSubmit={verify}>
           {!enrollment && (
@@ -95,10 +116,16 @@ export function AdminMfa({ projectUrl, headers, authenticators, onVerified }: Pr
           <label htmlFor="mfa-code">{messages.mfaCode}</label>
           <input id="mfa-code" name="code" inputMode="numeric" autoComplete="one-time-code"
             pattern="[0-9]{6}" maxLength={6} required disabled={busy} />
-          <button disabled={busy}>{messages.mfaVerify}</button>
+          <div className="mfa__actions">
+            <button type="submit" disabled={busy}>{messages.mfaVerify}</button>
+            <button type="button" className="mfa__secondary" onClick={onSignOut} disabled={busy}>{messages.signOut}</button>
+          </div>
         </form>
       ) : (
-        <button onClick={enroll} disabled={busy}>{messages.mfaStart}</button>
+        <div className="mfa__actions">
+          <button type="button" onClick={enroll} disabled={busy}>{messages.mfaStart}</button>
+          <button type="button" className="mfa__secondary" onClick={onSignOut} disabled={busy}>{messages.signOut}</button>
+        </div>
       )}
       {error && <p role="alert">{error}</p>}
     </div>

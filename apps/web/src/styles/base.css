@@ -131,3 +131,53 @@ body {
   gap: 0.5rem;
   min-block-size: 2.75rem;
 }
+
+.mfa {
+  gap: 1rem;
+}
+
+.mfa h3,
+.mfa__setup p {
+  margin: 0;
+}
+
+.mfa__setup {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.mfa__qr {
+  display: block;
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  height: auto;
+  padding: 0.75rem;
+  background: #fff;
+}
+
+.mfa__manual summary {
+  cursor: pointer;
+}
+
+.mfa__manual p {
+  margin-block: 0.5rem;
+}
+
+.mfa__manual code {
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.mfa__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block-start: 0.25rem;
+}
+
+.mfa__actions .mfa__secondary {
+  background: transparent;
+  color: var(--text);
+}

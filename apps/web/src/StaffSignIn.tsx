@@ -105,11 +105,14 @@ export function StaffSignIn() {
               projectUrl={projectUrl}
               headers={authHeaders(session.accessToken)}
               authenticators={session.authenticators}
+              onSignOut={signOut}
               onVerified={(accessToken) => setSession((current) =>
                 current === session ? { ...current, accessToken, verified: true } : current)}
             />
           ))}
-          <div className="invite__form"><button onClick={signOut}>{messages.signOut}</button></div>
+          {(session.role === "volunteer" || session.verified) && (
+            <div className="invite__form"><button onClick={signOut}>{messages.signOut}</button></div>
+          )}
         </>
       ) : (
         <form className="invite__form" onSubmit={signIn}>
