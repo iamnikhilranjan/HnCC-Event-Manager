@@ -10,16 +10,22 @@ export function App({ invitation }: { invitation?: Invitation }) {
   return (
     <>
       <header className="site-header">
-        <div className="site-header__content">{copy.appName}</div>
+        <a className="site-header__content site-header__brand" href="/">
+          <img src="/hncc-logo.png" alt={copy.logoAlt} width="36" height="36" />
+          <span>{copy.appName}</span>
+        </a>
       </header>
       <main className="event-shell">
         {passToken ? <PassPage token={passToken} /> : isAboutPath(pathname) ? <About /> : invitation ? (
           <Invite invitation={invitation} />
         ) : (
           <>
-            <p>{copy.clubName}</p>
-            <h1>{copy.eventName}</h1>
-            <StaffSignIn />
+            <StaffSignIn hero={(
+              <div className="app-hero">
+                <p>{copy.clubName}</p>
+                <h1>{copy.homeTitle}</h1>
+              </div>
+            )} />
             <p className="about-link"><a href="/about">{copy.aboutLink}</a></p>
           </>
         )}
