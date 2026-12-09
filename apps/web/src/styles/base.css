@@ -1159,3 +1159,45 @@ nav.event-roster__form {
     grid-template-columns: auto 1fr;
   }
 }
+
+/* M7: system health. A coloured rule on the left marks rows that need attention; no badges. */
+.system-health__list {
+  max-inline-size: 48rem;
+  margin: 1.5rem 0 0;
+}
+
+.system-health__row {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) 2fr;
+  gap: 1rem;
+  padding: 0.85rem 0 0.85rem 1rem;
+  border-block-end: 1px solid var(--line-soft);
+  border-inline-start: 3px solid transparent;
+}
+
+.system-health__row dt {
+  color: var(--text-muted);
+}
+
+.system-health__row dd {
+  margin: 0;
+}
+
+.system-health__row.is-warn {
+  border-inline-start-color: var(--warn);
+}
+
+.system-health__row.is-bad {
+  border-inline-start-color: var(--error);
+}
+
+.system-health__row.is-bad dd {
+  color: var(--error);
+}
+
+@media (max-width: 40rem) {
+  .system-health__row {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+}
