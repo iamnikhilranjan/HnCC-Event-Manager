@@ -3,8 +3,10 @@ export const copy = {
   shortName: "HnCC Events",
   clubName: "Hackathon and Coding Club, BIT Sindri",
   eventName: "Code Camp 2K26",
-  staff: {
-    title: "Staff sign-in",
+  access: {
+    title: "Sign in",
+    role: "Sign in as",
+    chooseRole: "Select a role",
     email: "Email address",
     password: "Password",
     signIn: "Sign in",
@@ -12,7 +14,9 @@ export const copy = {
     signOut: "Sign out",
     invalid: "Check your email and password and try again.",
     unavailable: "Sign-in is temporarily unavailable. Try again.",
-    noAccess: "This account has no active staff role. Ask an organizer to assign one.",
+    wrongRole: "This account does not match the selected role. Choose the role assigned to this account.",
+    rateLimited: "Too many sign-in attempts. Wait a moment and try again.",
+    noAccess: "This account has no active Admin or Volunteer role. Ask an organizer for access.",
     admin: "Admin",
     eventVolunteers: "Event volunteers",
     myEvents: "Assigned events",
@@ -36,7 +40,6 @@ export const copy = {
     mfaVerify: "Verify code",
     mfaError: "Verification failed. Check your authenticator code and try again.",
     volunteer: "Volunteer",
-    volunteerStatus: "Your staff access is active. Attendance scanning is coming in a later update.",
   },
   events: {
     newEvent: "New event",
@@ -92,7 +95,7 @@ export const copy = {
     scheduleConflict: "The dates conflict with an existing window. Check the start date and saved windows.",
   },
   invite: {
-    title: "Set your staff password",
+    title: "Set your password",
     password: "New password",
     hint: "Use at least 12 characters.",
     submit: "Set password",

@@ -18,7 +18,7 @@ type Volunteer = { id: string; full_name: string };
 type Assignment = { event_id: string; volunteer_id: string };
 type Roster = { events: Event[]; volunteers: Volunteer[]; assignments: Assignment[] };
 
-const messages = copy.staff;
+const messages = copy.access;
 
 export function EventVolunteers({ projectUrl, headers, admin }: {
   projectUrl: string;

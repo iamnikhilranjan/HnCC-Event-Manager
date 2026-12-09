@@ -16,7 +16,7 @@ type Props = {
   onSignOut: () => void;
 };
 
-const messages = copy.staff;
+const messages = copy.access;
 
 export function AdminMfa({ projectUrl, headers, authenticators, onVerified, onSignOut }: Props) {
   const factors = authenticators.filter((item) => item.factor_type === "totp" && item.status === "verified");

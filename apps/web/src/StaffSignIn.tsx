@@ -3,7 +3,7 @@ import { copy } from "./copy";
 import { EventVolunteers } from "./EventVolunteers";
 import { AdminMfa, type Authenticator } from "./AdminMfa";
 
-const messages = copy.staff;
+const messages = copy.access;
 const projectUrl = import.meta.env.VITE_SUPABASE_URL;
 const publishableKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
@@ -41,7 +41,9 @@ export function StaffSignIn() {
     const fields = new FormData(form);
     const email = fields.get("email");
     const password = fields.get("password");
-    if (typeof email !== "string" || typeof password !== "string") return;
+    const selectedRole = fields.get("role");
+    if (typeof email !== "string" || typeof password !== "string"
+      || (selectedRole !== "admin" && selectedRole !== "volunteer")) return;
     setBusy(true);
     setError("");
     let accessToken: string | undefined;
@@ -57,12 +59,18 @@ export function StaffSignIn() {
         setError(messages.invalid);
         return;
       }
+      if (credentials.status === 429) {
+        setError(messages.rateLimited);
+        return;
+      }
       if (!credentials.ok) throw new Error("Authentication failed");
 
-      const auth: { access_token?: string; user?: { factors?: Authenticator[] } } = await credentials.json();
-      if (!auth.access_token) throw new Error("Missing access token");
+      const auth: { access_token?: string; user?: { id?: string; factors?: Authenticator[] } } = await credentials.json();
+      if (!auth.access_token || !auth.user?.id) throw new Error("Missing authenticated user");
       accessToken = auth.access_token;
-      const profile = await fetch(new URL("/rest/v1/profiles?select=role", projectUrl), {
+      const profileUrl = new URL("/rest/v1/profiles", projectUrl);
+      profileUrl.search = new URLSearchParams({ select: "role", id: `eq.${auth.user.id}`, active: "is.true" }).toString();
+      const profile = await fetch(profileUrl, {
         headers: authHeaders(accessToken),
         cache: "no-store",
       });
@@ -72,6 +80,11 @@ export function StaffSignIn() {
       if (role !== "admin" && role !== "volunteer") {
         await revokeSession(accessToken);
         setError(messages.noAccess);
+        return;
+      }
+      if (role !== selectedRole) {
+        await revokeSession(accessToken);
+        setError(messages.wrongRole);
         return;
       }
       form.reset();
@@ -116,6 +129,14 @@ export function StaffSignIn() {
         </>
       ) : (
         <form className="invite__form" onSubmit={signIn}>
+          <label htmlFor="sign-in-role">{messages.role}</label>
+          <div className="event-select">
+            <select id="sign-in-role" name="role" defaultValue="" required disabled={busy}>
+              <option value="" disabled>{messages.chooseRole}</option>
+              <option value="admin">{messages.admin}</option>
+              <option value="volunteer">{messages.volunteer}</option>
+            </select>
+          </div>
           <label htmlFor="staff-email">{messages.email}</label>
           <input id="staff-email" name="email" type="email" autoComplete="username" required disabled={busy} />
           <label htmlFor="staff-password">{messages.password}</label>
