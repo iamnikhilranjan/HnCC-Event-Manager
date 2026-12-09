@@ -84,6 +84,8 @@ export function StaffSignIn() {
     try {
       const credentials = await requestTokens("password", { email: email.trim(), password });
       if ([400, 401, 422].includes(credentials.status)) {
+        // Deliberately generic, including for deactivated (banned) accounts: Auth reports a ban
+        // even when the password is wrong, so naming it would reveal which staff emails exist.
         setError(messages.invalid);
         return;
       }

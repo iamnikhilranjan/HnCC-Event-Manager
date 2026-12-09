@@ -9,22 +9,41 @@ import { Participants } from "./Participants";
 import { SendQr } from "./SendQr";
 import { Scanner } from "./Scanner";
 import { DayOverrides } from "./DayOverrides";
+import { Dashboard } from "./Dashboard";
+import { AttendanceGrid } from "./AttendanceGrid";
+import { Reports } from "./Reports";
+import { AllEvents, type EventRow } from "./AllEvents";
+import { Users } from "./Users";
+import { AuditLog } from "./AuditLog";
 import { eventRequest } from "./eventApi";
 
-type Event = { id: string; name: string; slug?: string; status?: "draft" | "open" | "closed"; start_date?: string | null; end_date?: string | null };
+type Event = {
+  id: string; name: string; slug?: string; status?: "draft" | "open" | "closed" | "archived";
+  start_date?: string | null; end_date?: string | null; timezone?: string;
+};
+
+const sections = ["dashboard", "participants", "send", "scan", "attendance", "reports", "import", "settings"] as const;
+type Section = typeof sections[number];
+const sectionPattern = sections.join("|");
 
 function urlEventSlug() {
-  return /^\/e\/([a-z0-9]+(?:-[a-z0-9]+)*)\/(?:settings|import|participants|send|scan)\/?$/.exec(window.location.pathname)?.[1];
+  return new RegExp(`^/e/([a-z0-9]+(?:-[a-z0-9]+)*)/(?:${sectionPattern})/?$`).exec(window.location.pathname)?.[1];
 }
 
-type Section = "settings" | "import" | "participants" | "send" | "scan";
 function urlSection(): Section {
-  if (typeof window === "undefined") return "settings";
-  const match = /\/(import|participants|send|scan)\/?$/.exec(window.location.pathname);
-  return (match?.[1] as Section | undefined) ?? "settings";
+  if (typeof window === "undefined") return "dashboard";
+  const match = new RegExp(`/(${sectionPattern})/?$`).exec(window.location.pathname);
+  return (match?.[1] as Section | undefined) ?? "dashboard";
 }
 
-function eventUrl(event: Event, section: Section = "settings") {
+/** Screens not tied to an event (CR-01 §3): All events, Users, Audit log. */
+type Page = "events" | "users" | "audit";
+function urlPage(): Page | undefined {
+  if (typeof window === "undefined") return undefined;
+  return /^\/(events|users|audit)\/?$/.exec(window.location.pathname)?.[1] as Page | undefined;
+}
+
+function eventUrl(event: Event, section: Section = "dashboard") {
   return `/e/${event.slug}/${section}`;
 }
 type Volunteer = { id: string; full_name: string };
@@ -41,6 +60,7 @@ export function EventVolunteers({ projectUrl, headers, admin }: {
   const [roster, setRoster] = useState<Roster>();
   const [eventId, setEventId] = useState("");
   const [section, setSection] = useState<Section>(urlSection);
+  const [page, setPage] = useState<Page | undefined>(() => admin ? urlPage() : undefined);
   const [creating, setCreating] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -60,7 +80,7 @@ export function EventVolunteers({ projectUrl, headers, admin }: {
       setRoster({ events, volunteers, assignments });
       const current = admin && urlEventSlug() ? events.find((event) => event.slug === urlEventSlug()) : events[0];
       setEventId(current?.id ?? "");
-      if (admin && current?.slug && !urlEventSlug()) {
+      if (admin && current?.slug && !urlEventSlug() && !urlPage()) {
         window.history.replaceState(null, "", eventUrl(current));
       }
     }).catch(() => {
@@ -79,18 +99,49 @@ export function EventVolunteers({ projectUrl, headers, admin }: {
       setNotice("");
       setCreating(false);
       setSection(urlSection());
+      setPage(urlPage());
     }
     window.addEventListener("popstate", restoreSelection);
     return () => window.removeEventListener("popstate", restoreSelection);
   }, [admin, roster]);
 
+  function choosePage(next: Page) {
+    setPage(next);
+    setCreating(false);
+    setNotice("");
+    if (window.location.pathname !== `/${next}`) window.history.pushState(null, "", `/${next}`);
+  }
+
+  function openParticipant(id: string) {
+    if (!currentEvent) return;
+    window.history.pushState(null, "", `${eventUrl(currentEvent, "participants")}?p=${id}`);
+    setSection("participants");
+  }
+
+  async function openFromList(row: EventRow) {
+    // Archived events are not in the switcher; add the one being opened so its read-only screens work.
+    setRoster((current) => current && !current.events.some((event) => event.id === row.id)
+      ? { ...current, events: [...current.events, row] } : current);
+    chooseEvent(row, row.status === "archived" ? "reports" : "dashboard");
+  }
+
   function chooseEvent(event: Event, nextSection: Section = section) {
+    setPage(undefined);
     setSection(nextSection);
     setEventId(event.id);
     setSelected([]);
     setNotice("");
     if (event.slug && window.location.pathname !== eventUrl(event, nextSection)) {
       window.history.pushState(null, "", eventUrl(event, nextSection));
+    }
+  }
+
+  async function reloadEvents() {
+    try {
+      const events = await eventRequest<Event[]>(projectUrl, headers, "rpc/admin_events", {});
+      setRoster((current) => current ? { ...current, events } : current);
+    } catch {
+      setNotice(copy.events.refreshFailed);
     }
   }
 
@@ -151,10 +202,48 @@ export function EventVolunteers({ projectUrl, headers, admin }: {
   const assigned = new Set(roster?.assignments.filter((row) => row.event_id === eventId).map((row) => row.volunteer_id));
   const available = roster?.volunteers.filter((person) => !assigned.has(person.id)) ?? [];
 
+  const archived = currentEvent?.status === "archived";
+  const tabs: [Section, string][] = currentEvent ? ([
+    ["dashboard", copy.nav.dashboard],
+    ["participants", copy.participants.title],
+    ["send", copy.sendQr.title],
+    ["scan", copy.scanner.title],
+    ["attendance", copy.nav.attendance],
+    ["reports", copy.nav.reports],
+    ["import", copy.csv.title],
+    ["settings", copy.csv.settings],
+  ] as [Section, string][]).filter(([id]) => archived ? ["dashboard", "attendance", "reports"].includes(id)
+    : id !== "scan" || currentEvent.status === "open") : [];
+  const showEvent = admin && !creating && !page && currentEvent;
+  const timezone = currentEvent?.timezone ?? "Asia/Kolkata";
+
   return (
     <section className="event-roster">
-      <h3>{admin ? (currentEvent?.name ?? messages.chooseEvent) : messages.myEvents}</h3>
-      {admin && roster && (
+      {admin && (
+        <nav className="global-nav" aria-label={copy.nav.allEvents}>
+          {(["events", "users", "audit"] as const).map((id) => (
+            <a key={id} href={`/${id}`} aria-current={page === id ? "page" : undefined}
+              onClick={(event) => { event.preventDefault(); choosePage(id); }}>
+              {id === "events" ? copy.nav.allEvents : id === "users" ? copy.nav.users : copy.nav.audit}
+            </a>
+          ))}
+        </nav>
+      )}
+      {admin && page && (
+        <>
+          <h3>{page === "events" ? copy.nav.allEvents : page === "users" ? copy.nav.users : copy.nav.audit}</h3>
+          {currentEvent && (
+            <div className="invite__form"><button type="button" className="mfa__secondary"
+              onClick={() => chooseEvent(currentEvent, section)}>{copy.nav.backToEvent}: {currentEvent.name}</button></div>
+          )}
+          {page === "events" && <AllEvents projectUrl={projectUrl} headers={headers}
+            onOpen={(row) => void openFromList(row)} onChanged={() => { void reloadEvents(); void refreshRoster(); }} />}
+          {page === "users" && <Users projectUrl={projectUrl} headers={headers} />}
+          {page === "audit" && <AuditLog projectUrl={projectUrl} headers={headers} />}
+        </>
+      )}
+      {!page && <h3>{admin ? (currentEvent?.name ?? messages.chooseEvent) : messages.myEvents}</h3>}
+      {admin && !page && roster && (
         <div className="event-picker">
           {!!roster.events.length && (
             <>
@@ -186,45 +275,44 @@ export function EventVolunteers({ projectUrl, headers, admin }: {
       )}
       {error && <p role="alert">{messages.rosterError}</p>}
       {!roster && !error && <p role="status">{messages.loading}</p>}
-      {roster && !roster.events.length && <p>{messages.noEvents}</p>}
+      {roster && !roster.events.length && !page && <p>{messages.noEvents}</p>}
       {!admin && !!roster?.events.length && (
         <ul>{roster.events.map((event) => <li key={event.id}>{event.name}</li>)}</ul>
       )}
-      {admin && !creating && currentEvent && (
-        <nav className="invite__form mfa__actions event-roster__form">
-          <button type="button" className={section === "settings" ? undefined : "mfa__secondary"}
-            aria-current={section === "settings" ? "page" : undefined}
-            onClick={() => chooseEvent(currentEvent, "settings")}>{copy.csv.settings}</button>
-          <button type="button" className={section === "participants" ? undefined : "mfa__secondary"}
-            aria-current={section === "participants" ? "page" : undefined}
-            onClick={() => chooseEvent(currentEvent, "participants")}>{copy.participants.title}</button>
-          <button type="button" className={section === "send" ? undefined : "mfa__secondary"}
-            aria-current={section === "send" ? "page" : undefined}
-            onClick={() => chooseEvent(currentEvent, "send")}>{copy.sendQr.title}</button>
-          {currentEvent.status === "open" && (
-            <button type="button" className={section === "scan" ? undefined : "mfa__secondary"}
-              aria-current={section === "scan" ? "page" : undefined}
-              onClick={() => chooseEvent(currentEvent, "scan")}>{copy.scanner.title}</button>
-          )}
-          <button type="button" className={section === "import" ? undefined : "mfa__secondary"}
-            aria-current={section === "import" ? "page" : undefined}
-            onClick={() => chooseEvent(currentEvent, "import")}>{copy.csv.title}</button>
+      {showEvent && (
+        <nav className="invite__form mfa__actions event-roster__form event-tabs">
+          {tabs.map(([id, label]) => (
+            <button key={id} type="button" className={section === id ? undefined : "mfa__secondary"}
+              aria-current={section === id ? "page" : undefined}
+              onClick={() => chooseEvent(currentEvent, id)}>{label}</button>
+          ))}
         </nav>
       )}
-      {admin && !creating && currentEvent && section === "participants" && (
-        <Participants key={eventId} eventId={eventId} eventStatus={currentEvent.status ?? "draft"}
+      {showEvent && section === "dashboard" && (
+        <Dashboard key={eventId} eventId={eventId} projectUrl={projectUrl} headers={headers} />
+      )}
+      {showEvent && section === "attendance" && (
+        <AttendanceGrid key={eventId} eventId={eventId} timezone={timezone} projectUrl={projectUrl} headers={headers}
+          onOpenParticipant={openParticipant} />
+      )}
+      {showEvent && section === "reports" && currentEvent.slug && (
+        <Reports key={eventId} eventId={eventId} eventSlug={currentEvent.slug} timezone={timezone}
           projectUrl={projectUrl} headers={headers} />
       )}
-      {admin && !creating && currentEvent && section === "scan" && currentEvent.status === "open" && (
+      {showEvent && !archived && section === "participants" && (
+        <Participants key={eventId} eventId={eventId} eventStatus={currentEvent.status === "archived" ? "closed" : currentEvent.status ?? "draft"}
+          projectUrl={projectUrl} headers={headers} />
+      )}
+      {showEvent && section === "scan" && currentEvent.status === "open" && (
         <Scanner key={eventId} eventId={eventId} projectUrl={projectUrl} headers={headers} />
       )}
-      {admin && !creating && currentEvent && section === "send" && (
+      {showEvent && !archived && section === "send" && (
         <SendQr key={eventId} eventId={eventId} event={currentEvent} projectUrl={projectUrl} headers={headers} />
       )}
-      {admin && !creating && currentEvent && section === "import" && (
+      {showEvent && !archived && section === "import" && (
         <CsvMapping key={eventId} eventId={eventId} projectUrl={projectUrl} headers={headers} />
       )}
-      {admin && !creating && roster && currentEvent && section === "settings" && (
+      {showEvent && !archived && roster && section === "settings" && (
         <>
           <form className="invite__form event-roster__form" onSubmit={assign}>
             <h4>{messages.eventVolunteers}</h4>
@@ -260,7 +348,7 @@ export function EventVolunteers({ projectUrl, headers, admin }: {
             <DayOverrides key={`overrides:${eventId}`} eventId={eventId}
               projectUrl={projectUrl} headers={headers} />
           )}
-          {currentEvent.status && <EventLifecycle key={`${eventId}:${currentEvent.status}`}
+          {currentEvent.status && currentEvent.status !== "archived" && <EventLifecycle key={`${eventId}:${currentEvent.status}`}
             status={currentEvent.status} eventId={eventId} projectUrl={projectUrl} headers={headers}
             onChanged={() => refreshEvents(eventId, true)} />}
         </>

@@ -1,7 +1,21 @@
+// Staff accounts (plan §7.1, §11.3). Every action is authorised by an RPC called with the caller's
+// own JWT (admin + MFA + active, audited there); the service role is used only for Auth admin calls.
+//   { eventId, email, fullName }              invite a volunteer to an event (M1)
+//   { action: "invite", email, fullName, role } invite an admin or volunteer with no event (M6)
+//   { action: "set_active", profileId, active, reason } deactivate / reactivate; also bans or unbans
+//     the Auth user so refresh tokens stop working, not only the next RPC
 const projectUrl = Deno.env.get("SUPABASE_URL");
 const publicKey = Deno.env.get("SUPABASE_ANON_KEY");
 const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 const origins = new Set(["https://events.hnccbits.com", "https://hncc-event-manager-staging.vercel.app"]);
+const appOrigin = Deno.env.get("APP_ORIGIN");
+if (appOrigin) origins.add(appOrigin);
+
+const uuidPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const validEmail = (value: unknown): value is string =>
+  typeof value === "string" && value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+const validName = (value: unknown): value is string =>
+  typeof value === "string" && !!value.trim() && value.length <= 120;
 
 Deno.serve(async (request) => {
   const origin = request.headers.get("Origin");
@@ -24,24 +38,54 @@ Deno.serve(async (request) => {
 
   const input: unknown = await request.json().catch(() => null);
   if (!input || typeof input !== "object") return reply(400, "invalid");
-  const { eventId, email, fullName } = input as Record<string, unknown>;
-  if (typeof eventId !== "string" || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(eventId)
-    || typeof email !== "string" || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-    || typeof fullName !== "string" || !fullName.trim() || fullName.length > 120) return reply(400, "invalid");
+  const body = input as Record<string, unknown>;
+  const adminHeaders = { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, "Content-Type": "application/json" };
 
-  const address = email.toLowerCase();
-  async function provision() {
-    return fetch(new URL("/rest/v1/rpc/admin_provision_event_volunteer", projectUrl), {
+  function rpc(name: string, args: Record<string, unknown>) {
+    return fetch(new URL(`/rest/v1/rpc/${name}`, projectUrl), {
       method: "POST",
       headers: { apikey: publicKey!, Authorization: authorization!, "Content-Type": "application/json" },
-      body: JSON.stringify({ p_event_id: eventId, p_email: address, p_full_name: fullName }),
+      body: JSON.stringify(args),
     });
   }
+  const denied = (status: number) => status === 401 ? 401 : status === 403 ? 403 : 400;
 
-  const adminHeaders = { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, "Content-Type": "application/json" };
   try {
+    if (body.action === "set_active") {
+      const { profileId, active, reason } = body;
+      if (typeof profileId !== "string" || !uuidPattern.test(profileId) || typeof active !== "boolean"
+        || (reason !== undefined && (typeof reason !== "string" || reason.length > 500))) return reply(400, "invalid");
+      const response = await rpc("admin_set_staff_active", { p_profile_id: profileId, p_active: active, p_reason: reason ?? null });
+      if (!response.ok) {
+        const failure: { message?: string } = await response.json().catch(() => ({}));
+        if (response.status === 400 && /admin must remain|own account/.test(failure.message ?? "")) return reply(409, "not_allowed");
+        return reply(denied(response.status), response.status === 400 ? "invalid" : "forbidden");
+      }
+      // The profile flag already blocks every RPC; the ban also stops token refresh and new sign-ins.
+      const banned = await fetch(new URL(`/auth/v1/admin/users/${profileId}`, projectUrl), {
+        method: "PUT", headers: adminHeaders, body: JSON.stringify({ ban_duration: active ? "none" : "876000h" }),
+      });
+      return banned.ok ? reply(200, active ? "reactivated" : "deactivated") : reply(502, "ban_failed");
+    }
+
+    let provision: () => Promise<Response>;
+    let address: string;
+    if (body.action === "invite") {
+      const { email, fullName, role } = body;
+      if (!validEmail(email) || !validName(fullName) || (role !== "admin" && role !== "volunteer")) return reply(400, "invalid");
+      address = email.toLowerCase();
+      provision = () => rpc("admin_provision_staff", { p_email: address, p_full_name: fullName, p_role: role });
+    } else {
+      const { eventId, email, fullName } = body;
+      if (typeof eventId !== "string" || !uuidPattern.test(eventId) || !validEmail(email) || !validName(fullName)) {
+        return reply(400, "invalid");
+      }
+      address = email.toLowerCase();
+      provision = () => rpc("admin_provision_event_volunteer", { p_event_id: eventId, p_email: address, p_full_name: fullName });
+    }
+
     let response = await provision();
-    if (!response.ok) return reply(response.status === 401 ? 401 : response.status === 403 ? 403 : 400, "forbidden");
+    if (!response.ok) return reply(denied(response.status), "forbidden");
     let result = await response.json();
 
     if (result === "missing") {
