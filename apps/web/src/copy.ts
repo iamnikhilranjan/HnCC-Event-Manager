@@ -3,6 +3,28 @@ export const copy = {
   shortName: "HnCC Events",
   clubName: "Hackathon and Coding Club, BIT Sindri",
   eventName: "Code Camp 2K26",
+  aboutLink: "About these emails and privacy",
+  about: {
+    title: "About HnCC Event Manager",
+    intro: "HnCC Event Manager is run by the Hackathon and Coding Club (HnCC), a student club at BIT Sindri. We use it to run our campus coding events, such as Code Camp 2K26: registering participants, sending entry passes and recording attendance at the entrance.",
+    emailsTitle: "The emails we send",
+    emails: [
+      "Students register for an event themselves, through the club's registration form. Only those registrants receive email from us.",
+      "After an organiser approves a registration, the participant gets one email from events@hnccbits.com with their personal entry pass: a QR code, a code they can type instead, and the event dates and venue.",
+      "We send another pass only if an organiser re-issues it, for example after a correction. The new pass replaces the old one.",
+      "We do not send newsletters or marketing, and we never buy, rent or share email lists.",
+    ],
+    privacyTitle: "Privacy",
+    privacy: [
+      "We keep the details given at registration (name, email, roll number, branch and contact number) and attendance records, and use them only to run the event, check people in and issue certificates.",
+      "Only club organisers and the volunteers assigned to an event can sign in. Volunteers see only what they need to check a pass.",
+      "The data is stored with our hosting provider (Supabase), and passes are sent through Amazon SES. We do not share it with anyone else.",
+      "If an email bounces or is marked as spam, we stop sending to that address.",
+    ],
+    contactTitle: "Contact and opting out",
+    contact: "To stop receiving emails, or to see, correct or delete your details, write to hnccbits@gmail.com.",
+    back: "Back to sign in",
+  },
   access: {
     title: "Sign in",
     role: "Sign in as",
