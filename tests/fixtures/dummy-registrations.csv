@@ -1,0 +1,404 @@
+Timestamp,Name,Email Address,Roll No.,Branch,Contact Number,WhatsApp Number,Session you want to attend,Suggestions/Feedback,T-shirt size
+01/11/2026 09:29:00,Aarav Sharma,aarav.sharma0@example.com,BTECH/10000/22,Metallurgy,+91 86447 15608,8644715608,Web Development,,L
+01/11/2026 10:18:00,Reyansh Oraon,reyansh.oraon1@example.net,BTECH/10001/24,EEE,9107506393,9107506393,C++,,M
+01/11/2026 11:17:00,Arjun Banerjee,arjun.banerjee2@example.com,BTECH/10002/22,CSE,9828322833,9828322833,Python,,S
+01/11/2026 12:38:00,Rohan Gupta,rohan.gupta3@example.org,BTECH/10003/23,Chemical,7424000488,,C++,,S
+01/11/2026 13:13:00,Kabir Sharma,kabir.sharma4@example.net,BTECH/10004/22,Chemical,8855506522,8855506522,DSA,,S
+01/11/2026 14:45:00,Dev Oraon,dev.oraon5@example.org,BTECH/10005/23,Chemical,7176611654,7176611654,"Java, C++",,XL
+01/11/2026 15:41:00,Rohan Pandey,rohan.pandey6@example.com,BTECH/10006/23,EEE,7689854133,7689854133,Java,,S
+01/11/2026 16:37:00,Priya Mahato,priya.mahato7@example.org,btech / 10007/24,IT,8238802291,,Web Development,,XL
+01/11/2026 17:19:00,Kavya Tiwari,kavya.tiwari8@example.com,BTECH/10008/23,Metallurgy,8657982358,,Web Development,,XL
+01/11/2026 18:58:00,Saanvi Munda,saanvi.munda9@example.net,BTECH/10009/24,EEE,+91 94433 35328,9443335328,Java,,S
+01/11/2026 19:19:00,Kabir Mishra,kabir.mishra10@example.org,BTECH/10010/23,Chemical,9725486906,9725486906,"Java, Web Development",,XL
+01/11/2026 20:48:00,Saanvi Munda,saanvi.munda11@example.org,BTECH/10011/22,Chemical,6738738421,,Python,,M
+01/11/2026 09:18:00,Ishita Singh,ishita.singh12@example.com,BTECH/10012/22,IT,6629511765,6629511765,Python,,XL
+01/11/2026 10:53:00,Siddharth Oraon,siddharth.oraon13@exmaple.net,BTECH/10013/24,EEE,8442370441,8442370441,"Java, Web Development",,S
+01/11/2026 11:34:00,Arjun Sinha,arjun.sinha14@example.com,BTECH/10014/24,Chemical,9302807314,,C++,,S
+01/11/2026 12:38:00,Dev Rao,dev.rao15@example.com,BTECH/10015/23,CSE,6936937812,6936937812,"C++, Web Development",,XL
+01/11/2026 13:53:00,Kabir Kumar,kabir.kumar16@example.org,BTECH/10016/23,Metallurgy,6479156908,6479156908,Web Development,,M
+01/11/2026 14:56:00,Saanvi Singh,saanvi.singh17@example.com,BTECH/10017/22,Metallurgy,9293751489,,Java,,XL
+01/11/2026 15:55:00,Kabir Mahato,kabir.mahato18@example.org,BTECH/10018/22,IT,+91 98722 67273,9872267273,"Web Development, Java",,S
+01/11/2026 16:45:00,Vihaan Mishra,vihaan.mishra19@example.org,BTECH/10019/22,CE,9925888485,,C++,"First time attending, looking forward",S
+01/11/2026 17:16:00,Tanvi Banerjee,tanvi.banerjee20@example.net,BTECH/10020/22,Chemical,9373924721,,Web Development,,L
+01/11/2026 18:18:00,Dev Verma,dev.verma21@example.org,BTECH/10021/23,EEE,9933580493,,Web Development,,M
+01/11/2026 19:47:00,Yash Verma,yash.verma22@example.org,BTECH/10022/24,ME,8241613403,8241613403,Web Development,Please share slides,XL
+01/11/2026 20:24:00,Kabir Tiwari,kabir.tiwari23@example.org,BTECH/10023/22,Chemical,8932216806,8932216806,"Web Development, DSA",,XL
+01/11/2026 09:21:00,Riya Soren,riya.soren24@example.com,BTECH/10024/24,CSE,9537346765,9537346765,Python,,M
+01/11/2026 10:00:00,Arjun Prasad,arjun.prasad25@example.org,BTECH/10025/24,IT,6113901424,,"Web Development, DSA",,XL
+01/11/2026 11:21:00,Dev Sharma,dev.sharma26@example.net,BTECH/10026/22,ME,6441342803,6441342803,Python,,L
+01/11/2026 12:22:00,Nandini Oraon,nandini.oraon27@example.com,BTECH/10027/24,ECE,+91 86023 14853,8602314853,Python,,L
+01/11/2026 13:00:00,Yash Mahato,yash.mahato28@example.net,BTECH/10028/24,ECE,8021835520,,Java,,XL
+01/11/2026 14:27:00,Aarav Banerjee,aarav.banerjee29@example.org,BTECH/10029/24,Chemical,7663164098,7663164098,Java,,S
+01/11/2026 15:42:00,Vihaan Kumar,vihaan.kumar30@example.org,BTECH/10030/23,CSE,7942094269,7942094269,Python,,XL
+01/11/2026 16:08:00,Reyansh Rao,reyansh.rao31@example.org,BTECH/10031/23,Metallurgy,6215061895,6215061895,C++,,M
+01/11/2026 17:11:00,Ananya Sinha,ananya.sinha32@example.net,BTECH/10032/23,ME,6661367025,6661367025,"C++, Java",,S
+01/11/2026 18:04:00,Reyansh Prasad,reyansh.prasad33@example.org,BTECH/10033/24,Chemical,7164803070,7164803070,DSA,Please share slides,XL
+01/11/2026 19:39:00,Priya Soren,priya.soren34@example.com,BTECH/10034/23,EEE,6498088899,6498088899,"DSA, Java",,L
+01/11/2026 20:51:00,Diya Tiwari,diya.tiwari35@example.net,BTECH/10035/22,EEE,8879451271,,DSA,,S
+01/11/2026 09:50:00,Dev Munda,dev.munda36@example.net,BTECH/10036/23,IT,+91 85824 31387,,"Python, Java",,XL
+01/11/2026 10:07:00,Reyansh Oraon,reyansh.oraon37@example.net,BTECH/10037/24,CE,6012180585,6012180585,C++,,L
+01/11/2026 11:24:00,Neha Soren,neha.soren38@example.org,BTECH/10038/22,Metallurgy,7270375734,,Java,,M
+01/11/2026 12:12:00,Sneha D'Souza,sneha.d.souza39@example.com,BTECH/10039/24,ECE,6704810662,6704810662,C++,,L
+02/11/2026 13:30:00,Aryan Verma,aryan.verma40@example.org,BTECH/10040/24,Chemical,8966583422,8966583422,"Python, DSA","First time attending, looking forward",M
+02/11/2026 14:46:00,Aarav Rao,aarav.rao41@example.org,BTECH/10041/23,EEE,7562496529,7562496529,C++,,S
+02/11/2026 15:09:00,Simran Verma,simran.verma42@example.com,BTECH/10042/23,Chemical,7832718594,7832718594,C++,,M
+02/11/2026 16:13:00,Kabir Banerjee,kabir.banerjee43@example.org,BTECH/10043/24,EEE,7691874854,7691874854,"Python, Java",,L
+02/11/2026 17:52:00,Nikhil Jha,nikhil.jha44@example.com,BTECH/10044/23,CE,8140304672,8140304672,"C++, Python",,L
+02/11/2026 18:14:00,Aryan Mahato,aryan.mahato45@example.org,BTECH/10045/22,Metallurgy,+91 74264 17144,7426417144,Web Development,,S
+02/11/2026 19:04:00,Siddharth Prasad,siddharth.prasad46@example.net,BTECH/10046/22,Chemical,7952328646,7952328646,"Python, C++",,M
+02/11/2026 20:03:00,Saanvi Oraon,saanvi.oraon47@example.org,BTECH/10047/23,Metallurgy,8524892582,8524892582,DSA,,S
+02/11/2026 09:06:00,Kabir Sharma,kabir.sharma48@example.com,BTECH/10048/24,Chemical,8585450430,8585450430,"Web Development, C++",,M
+02/11/2026 10:23:00,Kabir Mishra,kabir.mishra49@example.org,BTECH/10049/24,Metallurgy,9061504729,9061504729,"Web Development, Java",,S
+02/11/2026 11:45:00,Sneha Tiwari,sneha.tiwari50@example.org,BTECH/10050/24,Metallurgy,8439722761,8439722761,"Web Development, DSA",,XL
+02/11/2026 12:45:00,Aditya Das,aditya.das51@example.net,BTECH/10051/22,Metallurgy,9698872368,9698872368,Web Development,"First time attending, looking forward",XL
+02/11/2026 13:21:00,Ananya Singh,ananya.singh52@example.net,BTECH/10052/24,ECE,6442016865,,Python,,M
+02/11/2026 14:54:00,Harsh Singh,harsh.singh53@example.org,BTECH/10053/23,CSE,6219700323,,C++,,S
+02/11/2026 15:49:00,Karan Banerjee,karan.banerjee54@example.net,BTECH/10054/22,ME,+91 86237 35052,,DSA,,S
+02/11/2026 16:44:00,Harsh Singh,harsh.singh55@example.com,BTECH/10055/22,CE,7837163460,,Java,Excited!,M
+02/11/2026 17:11:00,Aditya Mishra,aditya.mishra56@example.net,BTECH/10056/24,IT,9902865350,,Web Development,,M
+02/11/2026 18:44:00,Rahul Rao,rahul.rao57@example.com,btech / 10057/22,ECE,7109626771,7109626771,Python,,M
+02/11/2026 19:39:00,Aarav Rao,aarav.rao58@example.org,BTECH/10058/23,ME,6208317338,,C++,,S
+02/11/2026 20:56:00,Dev Sinha,dev.sinha59@example.org,BTECH/10059/24,ME,6427620919,,DSA,,S
+02/11/2026 09:48:00,Diya Mahato,diya.mahato60@example.com,BTECH/10060/24,CSE,8525512422,8525512422,Web Development,,S
+02/11/2026 10:22:00,Kavya Tiwari,kavya.tiwari61@example.com,BTECH/10061/24,EEE,6757781432,6757781432,C++,,L
+02/11/2026 11:47:00,Arjun Munda,arjun.munda62@example.org,BTECH/10062/22,Metallurgy,9594133798,9594133798,DSA,,L
+02/11/2026 12:48:00,Reyansh Singh,reyansh.singh63@example.com,BTECH/10063/23,Metallurgy,+91 88506 59837,,Python,,XL
+02/11/2026 13:16:00,Aryan Gupta,aryan.gupta64@example.org,BTECH/10064/24,CE,7888359162,7888359162,"DSA, Web Development",,L
+02/11/2026 14:42:00,Kabir Singh,kabir.singh65@example.net,BTECH/10065/24,CSE,7592484629,,Java,,XL
+02/11/2026 15:44:00,Aisha Singh,aisha.singh66@example.com,BTECH/10066/24,ME,7665217711,7665217711,"Python, C++",,XL
+02/11/2026 16:17:00,Saanvi Jha,saanvi.jha67@example.net,BTECH/10067/22,EEE,7447721757,7447721757,C++,,XL
+02/11/2026 17:33:00,Siddharth Pandey,siddharth.pandey68@example.com,BTECH/10068/23,CSE,9701438136,9701438136,C++,,XL
+02/11/2026 18:42:00,Saanvi Sinha,saanvi.sinha69@example.net,BTECH/10069/24,IT,7847218558,7847218558,"Python, Java",,XL
+02/11/2026 19:18:00,Vihaan Oraon,vihaan.oraon70@example.com,BTECH/10070/23,Chemical,9528612713,9528612713,C++,,M
+02/11/2026 20:44:00,Neha Soren,neha.soren71@example.net,BTECH/10071/22,EEE,8121780395,,Python,,L
+02/11/2026 09:30:00,Harsh D'Souza,harsh.d.souza72@example.org,BTECH/10072/22,CSE,+91 62409 74010,6240974010,Web Development,,L
+02/11/2026 10:58:00,Riya Choudhary,riya.choudhary73@example.org,BTECH/10073/24,EEE,9709519979,9709519979,C++,,S
+02/11/2026 11:20:00,Siddharth Gupta,siddharth.gupta74@example.com,BTECH/10074/24,EEE,8008851241,,DSA,,XL
+02/11/2026 12:33:00,Arjun Choudhary,arjun.choudhary75@example.net,BTECH/10075/23,ECE,6195901123,6195901123,Python,,XL
+02/11/2026 13:34:00,Nikhil Mishra,nikhil.mishra76@example.org,BTECH/10076/24,Metallurgy,8529766957,,Java,,XL
+02/11/2026 14:36:00,Saanvi Gupta,saanvi.gupta77@example.org,BTECH/10077/24,Metallurgy,7142683567,7142683567,Java,,M
+02/11/2026 15:55:00,Aarav D'Souza,aarav.d.souza78@example.com,BTECH/10078/22,EEE,6311709759,6311709759,C++,,L
+02/11/2026 16:28:00,Simran Pandey,simran.pandey79@example.org,BTECH/10079/22,ME,9977348039,,Java,,M
+03/11/2026 17:57:00,Pooja Verma,pooja.verma80@example.org,BTECH/10080/23,IT,7624147865,7624147865,C++,,S
+03/11/2026 18:36:00,Arjun Das,arjun.das81@example.org,BTECH/10081/24,ME,+91 80170 08683,,Python,,L
+03/11/2026 19:25:00,Pooja Soren,pooja.soren82@example.org,BTECH/10082/23,EEE,8795432446,,"DSA, C++",,XL
+03/11/2026 20:16:00,Kabir Pandey,kabir.pandey83@example.com,BTECH/10083/24,CE,7229676356,,Web Development,,S
+03/11/2026 09:10:00,Ananya Mahato,ananya.mahato84@example.com,BTECH/10084/24,IT,8164437264,,Python,,L
+03/11/2026 10:59:00,Reyansh Jha,reyansh.jha85@example.net,BTECH/10085/23,CSE,7900557667,7900557667,Python,,XL
+03/11/2026 11:42:00,Meera Sharma,meera.sharma86@example.net,BTECH/10086/24,ME,8192813248,8192813248,Web Development,Excited!,XL
+03/11/2026 12:03:00,Riya Soren,riya.soren87@example.org,BTECH/10087/23,ME,6687521557,6687521557,Java,,S
+03/11/2026 13:00:00,Aisha Sinha,aisha.sinha88@example.net,BTECH/10088/22,Chemical,6202751400,,Java,,S
+03/11/2026 14:18:00,Aditya Choudhary,aditya.choudhary89@example.com,BTECH/10089/22,CSE,7416032846,7416032846,Java,,S
+03/11/2026 15:16:00,Dev Das,dev.das90@example.com,BTECH/10090/22,Chemical,+91 98509 65310,9850965310,"C++, Java",,XL
+03/11/2026 16:06:00,Neha Soren,neha.soren91@example.com,BTECH/10091/23,ME,9087507771,,Python,,XL
+03/11/2026 17:48:00,Riya Banerjee,riya.banerjee92@example.net,BTECH/10092/23,EEE,8411840360,,Python,,XL
+03/11/2026 18:07:00,Tanvi D'Souza,tanvi.d.souza93@example.net,BTECH/10093/24,CSE,8088478623,,"Java, C++",,S
+03/11/2026 19:38:00,Ishita Oraon,ishita.oraon94@example.com,BTECH/10094/23,IT,9995216291,,Java,Excited!,S
+03/11/2026 20:30:00,Diya Das,diya.das95@example.org,BTECH/10095/22,ECE,8794805286,8794805286,"Python, Web Development",,XL
+03/11/2026 09:32:00,Yash Oraon,yash.oraon96@example.org,BTECH/10096/24,EEE,9967713493,9967713493,"C++, Python",,XL
+03/11/2026 10:35:00,Arjun Kumar,arjun.kumar97@example.org,BTECH/10097/24,ME,9628644418,9628644418,"Python, DSA",,S
+03/11/2026 11:47:00,Dev Sinha,dev.sinha98@example.com,BTECH/10098/24,EEE,8187507877,,Web Development,,S
+03/11/2026 12:25:00,Saanvi Soren,saanvi.soren99@example.com,BTECH/10099/23,EEE,+91 61975 86808,6197586808,DSA,,M
+03/11/2026 13:15:00,Saanvi Oraon,saanvi.oraon100@example.net,BTECH/10100/23,ME,8951296627,8951296627,Web Development,,M
+03/11/2026 14:22:00,Ishita Prasad,ishita.prasad101@example.org,BTECH/10101/23,EEE,6872683886,,Java,,XL
+03/11/2026 15:16:00,Kavya Sharma,kavya.sharma102@example.com,BTECH/10102/24,ECE,9857179095,9857179095,"DSA, Java",,XL
+03/11/2026 16:40:00,Reyansh Verma,reyansh.verma103@example.org,BTECH/10103/22,EEE,7559641601,,"Web Development, C++",,M
+03/11/2026 17:49:00,Aarav Verma,aarav.verma104@example.org,BTECH/10104/22,IT,7985209346,7985209346,"DSA, C++",,M
+03/11/2026 18:45:00,Pooja Das,pooja.das105@example.net,BTECH/10105/24,ECE,6330684442,6330684442,Python,,M
+03/11/2026 19:36:00,Saanvi Pandey,saanvi.pandey106@example.org,BTECH/10106/22,CE,8648957734,8648957734,"C++, Web Development",,S
+03/11/2026 20:52:00,Ishita Sinha,ishita.sinha107@example.net,btech / 10107/22,Chemical,8422088964,8422088964,Web Development,,L
+03/11/2026 09:13:00,Harsh Pandey,harsh.pandey108@example.org,BTECH/10108/24,EEE,+91 94967 48915,9496748915,Web Development,,L
+03/11/2026 10:28:00,Nandini Rao,nandini.rao109@example.net,BTECH/10109/22,EEE,6638597338,6638597338,Python,"First time attending, looking forward",S
+03/11/2026 11:45:00,Rohan Prasad,rohan.prasad110@exmaple.com,BTECH/10110/24,Chemical,6649559193,,Java,,L
+03/11/2026 12:29:00,Priya Sinha,priya.sinha111@example.net,BTECH/10111/24,Metallurgy,8557794116,8557794116,DSA,Excited!,XL
+03/11/2026 13:06:00,Dev Soren,dev.soren112@example.org,BTECH/10112/22,ME,8560396432,8560396432,"C++, Java",,XL
+03/11/2026 14:53:00,Rahul Soren,rahul.soren113@example.com,BTECH/10113/22,Metallurgy,9777824099,9777824099,C++,,L
+03/11/2026 15:10:00,Riya Sharma,riya.sharma114@example.net,BTECH/10114/22,Metallurgy,8025406614,,Java,Please share slides,M
+03/11/2026 16:00:00,Aditya Verma,aditya.verma115@example.com,BTECH/10115/24,Metallurgy,8066481293,8066481293,C++,Excited!,M
+03/11/2026 17:32:00,Arjun Kumar,arjun.kumar116@example.org,BTECH/10116/24,IT,8585043362,,"Java, Python","First time attending, looking forward",M
+03/11/2026 18:18:00,Saanvi Rao,saanvi.rao117@example.com,BTECH/10117/23,ME,+91 70443 22596,,"Python, DSA",,S
+03/11/2026 19:18:00,Siddharth Mishra,siddharth.mishra118@example.net,BTECH/10118/23,Metallurgy,9886964187,9886964187,C++,,L
+03/11/2026 20:56:00,Harsh Sharma,harsh.sharma119@example.com,BTECH/10119/24,EEE,6273757204,6273757204,Java,"First time attending, looking forward",S
+04/11/2026 09:04:00,Vihaan Oraon,vihaan.oraon120@example.net,BTECH/10120/24,EEE,8083236863,8083236863,Java,,L
+04/11/2026 10:00:00,Rahul Verma,rahul.verma121@example.net,BTECH/10121/24,CE,9260391267,9260391267,"Web Development, Python",,L
+04/11/2026 11:34:00,Riya Prasad,riya.prasad122@example.net,BTECH/10122/24,IT,7117137527,7117137527,C++,,L
+04/11/2026 12:41:00,Diya Tiwari,diya.tiwari123@example.com,BTECH/10123/24,ECE,6534801497,6534801497,"DSA, C++",,XL
+04/11/2026 13:30:00,Nikhil Munda,nikhil.munda124@example.com,BTECH/10124/24,ECE,7141467549,7141467549,DSA,,S
+04/11/2026 14:43:00,Nandini Sharma,nandini.sharma125@example.net,BTECH/10125/24,Metallurgy,6420920975,,"Web Development, C++",,S
+04/11/2026 15:05:00,Riya Rao,riya.rao126@example.com,BTECH/10126/22,Chemical,+91 78195 83877,7819583877,DSA,,M
+04/11/2026 16:12:00,Arjun Choudhary,arjun.choudhary127@example.net,BTECH/10127/23,ME,7780489313,7780489313,Web Development,,S
+04/11/2026 17:15:00,Rahul Mahato,rahul.mahato128@example.net,BTECH/10128/24,CSE,6498593310,,Python,,L
+04/11/2026 18:10:00,Simran Verma,simran.verma129@example.com,BTECH/10129/23,Chemical,6249584081,6249584081,Java,,XL
+04/11/2026 19:45:00,Rohan Tiwari,rohan.tiwari130@example.com,BTECH/10130/23,IT,9965822991,9965822991,"C++, Java",,S
+04/11/2026 20:41:00,Aarav Gupta,aarav.gupta131@example.net,BTECH/10131/22,IT,7283507580,7283507580,Web Development,,L
+04/11/2026 09:21:00,Karan Kumar,karan.kumar132@example.com,BTECH/10132/22,CE,9940273124,9940273124,Python,,S
+04/11/2026 10:04:00,Ananya Das,ananya.das133@example.net,BTECH/10133/24,EEE,7036696261,,Python,,L
+04/11/2026 11:06:00,Vihaan Sinha,vihaan.sinha134@example.com,BTECH/10134/23,Chemical,9863639701,,DSA,,L
+04/11/2026 12:41:00,Ishita Tiwari,ishita.tiwari135@example.net,BTECH/10135/22,IT,+91 66644 55299,,Java,Excited!,XL
+04/11/2026 13:49:00,Reyansh Banerjee,reyansh.banerjee136@example.net,BTECH/10136/23,ECE,6280584301,6280584301,Web Development,Please share slides,L
+04/11/2026 14:02:00,Harsh Banerjee,harsh.banerjee137@example.net,BTECH/10137/23,IT,6801503618,,C++,,L
+04/11/2026 15:33:00,Pooja Das,pooja.das138@example.org,BTECH/10138/23,CE,7114179317,7114179317,C++,,S
+04/11/2026 16:50:00,Aisha Tiwari,aisha.tiwari139@example.com,BTECH/10139/24,Metallurgy,8134517421,8134517421,C++,,M
+04/11/2026 17:20:00,Diya Prasad,diya.prasad140@example.net,BTECH/10140/23,Chemical,9754803988,9754803988,"C++, Python",,M
+04/11/2026 18:44:00,Siddharth Singh,siddharth.singh141@example.net,BTECH/10141/24,EEE,9992176449,,"DSA, Web Development",,L
+04/11/2026 19:07:00,Meera Choudhary,meera.choudhary142@example.com,BTECH/10142/24,CE,9021797744,,Python,,L
+04/11/2026 20:43:00,Aarav Mahato,aarav.mahato143@example.org,BTECH/10143/24,CE,9807349541,9807349541,Python,,XL
+04/11/2026 09:58:00,Ishita Pandey,ishita.pandey144@example.com,BTECH/10144/22,Chemical,+91 78923 10863,7892310863,Python,,M
+04/11/2026 10:36:00,Aarav Oraon,aarav.oraon145@example.org,BTECH/10145/23,ECE,8435331627,8435331627,Python,,XL
+04/11/2026 11:32:00,Meera Munda,meera.munda146@example.org,BTECH/10146/22,CE,6630084442,6630084442,Web Development,,XL
+04/11/2026 12:25:00,Aryan Oraon,aryan.oraon147@example.net,BTECH/10147/23,IT,8121805429,8121805429,"Java, DSA",,XL
+04/11/2026 13:18:00,Aditya Munda,aditya.munda148@example.org,BTECH/10148/22,Metallurgy,7932347105,7932347105,Python,,M
+04/11/2026 14:14:00,Ananya Soren,ananya.soren149@example.org,BTECH/10149/23,Chemical,6618179959,,DSA,,S
+04/11/2026 15:28:00,Diya Oraon,diya.oraon150@example.org,BTECH/10150/22,IT,6890929991,6890929991,C++,,M
+04/11/2026 16:39:00,Reyansh Sharma,reyansh.sharma151@example.com,BTECH/10151/23,ECE,8806299347,8806299347,"Python, Java",,S
+04/11/2026 17:16:00,Neha Pandey,neha.pandey152@example.com,BTECH/10152/24,ECE,7998487278,,Web Development,,M
+04/11/2026 18:07:00,Priya Prasad,priya.prasad153@example.com,BTECH/10153/23,CE,+91 72344 53607,,Python,,S
+04/11/2026 19:33:00,Simran Gupta,simran.gupta154@example.com,BTECH/10154/24,Chemical,7871219908,7871219908,Python,,S
+04/11/2026 20:23:00,Siddharth Sharma,siddharth.sharma155@example.com,BTECH/10155/22,CE,6308516935,6308516935,Web Development,Please share slides,S
+04/11/2026 09:41:00,Meera Verma,meera.verma156@example.com,BTECH/10156/22,CSE,8035350902,,"DSA, C++",,S
+04/11/2026 10:59:00,Aarav Munda,aarav.munda157@example.net,btech / 10157/22,Chemical,9841990813,9841990813,"Python, C++",,M
+04/11/2026 11:58:00,Priya Sinha,priya.sinha158@example.org,BTECH/10158/24,CSE,7110175420,7110175420,"Java, Web Development",,L
+04/11/2026 12:40:00,Simran Sharma,simran.sharma159@example.com,BTECH/10159/23,Chemical,7158071785,7158071785,DSA,,S
+05/11/2026 13:26:00,Pooja Singh,pooja.singh160@example.org,BTECH/10160/23,Metallurgy,6738126015,6738126015,"Java, DSA",Please share slides,L
+05/11/2026 14:41:00,Diya Verma,diya.verma161@example.net,BTECH/10161/23,ECE,8364479033,,Web Development,,L
+05/11/2026 15:24:00,Saanvi Pandey,saanvi.pandey162@example.com,BTECH/10162/24,CSE,+91 75732 14688,7573214688,Java,,M
+05/11/2026 16:39:00,Karan Prasad,karan.prasad163@example.com,BTECH/10163/22,ECE,8720753019,8720753019,"Web Development, Python",,XL
+05/11/2026 17:19:00,Nandini Prasad,nandini.prasad164@example.com,BTECH/10164/24,ECE,9438773281,9438773281,"Python, Web Development",,S
+05/11/2026 18:59:00,Reyansh Sinha,reyansh.sinha165@example.net,BTECH/10165/23,CE,7711006296,,C++,,S
+05/11/2026 19:50:00,Ishita Tiwari,ishita.tiwari166@example.com,BTECH/10166/24,CE,8374238661,8374238661,Python,,L
+05/11/2026 20:01:00,Riya Choudhary,riya.choudhary167@example.net,BTECH/10167/24,Chemical,8505877523,8505877523,Web Development,,XL
+05/11/2026 09:31:00,Yash Munda,yash.munda168@example.net,BTECH/10168/22,Metallurgy,6522290922,6522290922,Web Development,,XL
+05/11/2026 10:18:00,Rahul Jha,rahul.jha169@example.net,BTECH/10169/24,CSE,8225144756,8225144756,Java,Please share slides,XL
+05/11/2026 11:32:00,Yash Soren,yash.soren170@example.org,BTECH/10170/22,IT,8446826756,8446826756,DSA,,S
+05/11/2026 12:20:00,Yash Banerjee,yash.banerjee171@example.com,BTECH/10171/22,CE,+91 66575 82260,6657582260,"Java, Python",,S
+05/11/2026 13:12:00,Nikhil Tiwari,nikhil.tiwari172@example.net,BTECH/10172/22,EEE,7957200381,7957200381,"Java, Web Development",,XL
+05/11/2026 14:29:00,Aditya Das,aditya.das173@example.com,BTECH/10173/22,Metallurgy,7207430499,7207430499,DSA,Please share slides,L
+05/11/2026 15:24:00,Yash Das,yash.das174@example.org,BTECH/10174/23,Metallurgy,7404767832,7404767832,C++,,L
+05/11/2026 16:24:00,Kavya Kumar,kavya.kumar175@example.net,BTECH/10175/23,CSE,9562215148,,"DSA, Java",,XL
+05/11/2026 17:47:00,Karan Rao,karan.rao176@example.com,BTECH/10176/23,IT,8569001101,8569001101,"Java, DSA",,M
+05/11/2026 18:42:00,Neha Sinha,neha.sinha177@example.net,BTECH/10177/24,EEE,9691535702,9691535702,Web Development,,S
+05/11/2026 19:51:00,Ishita Prasad,ishita.prasad178@example.net,BTECH/10178/24,ME,9549787849,9549787849,"Java, Web Development",,L
+05/11/2026 20:40:00,Ishita Mahato,ishita.mahato179@example.org,BTECH/10179/22,ECE,7492263819,,C++,,L
+05/11/2026 09:59:00,Meera Oraon,meera.oraon180@example.com,BTECH/10180/23,CE,+91 74823 98733,7482398733,Web Development,,S
+05/11/2026 10:57:00,Rahul Das,rahul.das181@example.net,BTECH/10181/23,CSE,7951279031,,"DSA, C++",,L
+05/11/2026 11:00:00,Simran Sinha,simran.sinha182@example.org,BTECH/10182/22,ME,8717516270,,C++,,S
+05/11/2026 12:53:00,Dev D'Souza,dev.d.souza183@example.org,BTECH/10183/23,Metallurgy,7732432166,,C++,"First time attending, looking forward",M
+05/11/2026 13:56:00,Neha Mahato,neha.mahato184@example.org,BTECH/10184/22,Chemical,8611401270,,DSA,,S
+05/11/2026 14:56:00,Simran Choudhary,simran.choudhary185@example.com,BTECH/10185/23,CSE,8115830467,8115830467,"C++, Python",,XL
+05/11/2026 15:51:00,Sneha Rao,sneha.rao186@example.net,BTECH/10186/24,CE,7013008291,,"Java, DSA",,S
+05/11/2026 16:17:00,Pooja Munda,pooja.munda187@example.com,BTECH/10187/24,IT,8451969810,8451969810,"DSA, Java",,S
+05/11/2026 17:46:00,Tanvi Munda,tanvi.munda188@example.org,BTECH/10188/22,ME,7223054343,7223054343,Python,,M
+05/11/2026 18:01:00,Pooja Banerjee,pooja.banerjee189@example.net,BTECH/10189/22,Chemical,+91 73133 57134,,"DSA, Web Development",,S
+05/11/2026 19:38:00,Saanvi Prasad,saanvi.prasad190@example.com,BTECH/10190/22,IT,7731807817,7731807817,DSA,,M
+05/11/2026 20:24:00,Yash Das,yash.das191@example.com,BTECH/10191/22,CSE,7569933864,,"DSA, Java",,XL
+05/11/2026 09:18:00,Riya Sharma,riya.sharma192@example.com,BTECH/10192/22,IT,8029549011,,DSA,,S
+05/11/2026 10:13:00,Aditya Soren,aditya.soren193@example.net,BTECH/10193/22,Chemical,6166972554,6166972554,DSA,,M
+05/11/2026 11:48:00,Rahul Munda,rahul.munda194@example.net,BTECH/10194/23,Metallurgy,9265837741,9265837741,DSA,,XL
+05/11/2026 12:22:00,Vihaan Sinha,vihaan.sinha195@example.com,BTECH/10195/23,CSE,8490278088,8490278088,Web Development,,L
+05/11/2026 13:31:00,Kabir Oraon,kabir.oraon196@example.org,BTECH/10196/22,ME,7840519240,7840519240,Web Development,,L
+05/11/2026 14:59:00,Sneha D'Souza,sneha.d.souza197@example.net,BTECH/10197/22,EEE,8709099441,8709099441,Web Development,,S
+05/11/2026 15:07:00,Rahul Kumar,rahul.kumar198@example.net,BTECH/10198/24,CE,+91 71254 77167,,Java,,S
+05/11/2026 16:07:00,Neha Banerjee,neha.banerjee199@example.com,BTECH/10199/23,ECE,9219901109,9219901109,"Web Development, Java",,XL
+06/11/2026 17:10:00,Pooja Sharma,pooja.sharma200@example.com,BTECH/10200/24,Chemical,7740215944,,C++,,M
+06/11/2026 18:07:00,Ishita Mahato,ishita.mahato201@example.org,BTECH/10201/23,CE,8057543080,,C++,,XL
+06/11/2026 19:51:00,Saanvi Soren,saanvi.soren202@example.com,BTECH/10202/23,CSE,6161910232,,"DSA, C++",,XL
+06/11/2026 20:43:00,Meera Jha,meera.jha203@example.com,BTECH/10203/22,EEE,9432029251,,Python,,XL
+06/11/2026 09:06:00,Rohan Das,rohan.das204@example.org,BTECH/10204/24,EEE,7577892116,7577892116,Java,,XL
+06/11/2026 10:44:00,Dev Singh,dev.singh205@example.com,BTECH/10205/24,Metallurgy,6940449385,,DSA,"First time attending, looking forward",L
+06/11/2026 11:13:00,Siddharth Rao,siddharth.rao206@example.net,BTECH/10206/22,Chemical,7102631678,,Python,,S
+06/11/2026 12:15:00,Arjun D'Souza,arjun.d.souza207@exmaple.net,btech / 10207/24,ECE,+91 90999 60060,,Java,,S
+06/11/2026 13:34:00,Yash Tiwari,yash.tiwari208@example.net,BTECH/10208/24,EEE,8127844481,8127844481,"Python, DSA",,S
+06/11/2026 14:56:00,Diya Verma,diya.verma209@example.com,BTECH/10209/24,ECE,6170494109,6170494109,"Python, DSA",,M
+06/11/2026 15:30:00,Harsh Kumar,harsh.kumar210@example.com,BTECH/10210/24,CE,7128403757,7128403757,C++,,M
+06/11/2026 16:26:00,Rohan Soren,rohan.soren211@example.com,BTECH/10211/24,EEE,9002927082,,"DSA, C++",,XL
+06/11/2026 17:00:00,Ishita Rao,ishita.rao212@example.net,BTECH/10212/22,ECE,7335296115,7335296115,"Python, Java",,XL
+06/11/2026 18:14:00,Diya Sinha,diya.sinha213@example.net,BTECH/10213/22,ECE,8031205905,,Web Development,,XL
+06/11/2026 19:38:00,Rohan Sharma,rohan.sharma214@example.com,BTECH/10214/22,Metallurgy,9631423019,,Web Development,Please share slides,L
+06/11/2026 20:22:00,Arjun Choudhary,arjun.choudhary215@example.net,BTECH/10215/22,EEE,8696106782,,Python,,M
+06/11/2026 09:35:00,Diya Singh,diya.singh216@example.com,BTECH/10216/22,Metallurgy,+91 85610 99022,,DSA,,L
+06/11/2026 10:38:00,Aryan Verma,aryan.verma217@example.net,BTECH/10217/23,CE,7375691803,,"Java, DSA",,XL
+06/11/2026 11:14:00,Arjun Verma,arjun.verma218@example.net,BTECH/10218/23,CSE,9166828975,9166828975,DSA,,S
+06/11/2026 12:17:00,Simran Sharma,simran.sharma219@example.org,BTECH/10219/24,ME,9176918970,9176918970,C++,,S
+06/11/2026 13:11:00,Ishita Mishra,ishita.mishra220@example.com,BTECH/10220/24,ECE,7172788006,7172788006,"DSA, Python",,L
+06/11/2026 14:21:00,Nikhil Mishra,nikhil.mishra221@example.net,BTECH/10221/23,CE,7131999889,7131999889,C++,,L
+06/11/2026 15:42:00,Nandini Gupta,nandini.gupta222@example.com,BTECH/10222/22,CSE,7619268242,7619268242,Web Development,,L
+06/11/2026 16:23:00,Nandini Banerjee,nandini.banerjee223@example.com,BTECH/10223/23,EEE,8123169771,,"Web Development, Java",,XL
+06/11/2026 17:26:00,Vihaan Kumar,vihaan.kumar224@example.com,BTECH/10224/24,EEE,9741134677,,DSA,,XL
+06/11/2026 18:53:00,Nandini Soren,nandini.soren225@example.net,BTECH/10225/24,IT,+91 81446 79507,8144679507,"C++, Python",,XL
+06/11/2026 19:01:00,Aryan Jha,aryan.jha226@example.net,BTECH/10226/22,IT,7637790234,7637790234,Web Development,,M
+06/11/2026 20:14:00,Karan Tiwari,karan.tiwari227@example.net,BTECH/10227/23,EEE,6351329056,6351329056,C++,,XL
+06/11/2026 09:19:00,Rahul Munda,rahul.munda228@example.org,BTECH/10228/22,Metallurgy,6199443735,6199443735,C++,,M
+06/11/2026 10:17:00,Kavya Verma,kavya.verma229@example.net,BTECH/10229/22,Metallurgy,8937685559,8937685559,"DSA, Java",,XL
+06/11/2026 11:26:00,Yash Choudhary,yash.choudhary230@example.net,BTECH/10230/22,CSE,9365149937,9365149937,DSA,,S
+06/11/2026 12:13:00,Ananya Prasad,ananya.prasad231@example.com,BTECH/10231/24,Metallurgy,7905938321,,Python,Excited!,XL
+06/11/2026 13:29:00,Rohan Pandey,rohan.pandey232@example.org,BTECH/10232/24,EEE,8784452771,,DSA,,L
+06/11/2026 14:21:00,Reyansh D'Souza,reyansh.d.souza233@example.net,BTECH/10233/23,Metallurgy,9131026046,9131026046,"Java, C++",,XL
+06/11/2026 15:05:00,Yash Gupta,yash.gupta234@example.net,BTECH/10234/23,Metallurgy,+91 74749 50421,7474950421,DSA,,L
+06/11/2026 16:38:00,Meera Kumar,meera.kumar235@example.org,BTECH/10235/22,CSE,7924461580,7924461580,Java,,S
+06/11/2026 17:30:00,Yash Das,yash.das236@example.org,BTECH/10236/22,CE,8906138550,,Python,,L
+06/11/2026 18:02:00,Ananya Jha,ananya.jha237@example.org,BTECH/10237/23,Chemical,7749529032,,Python,,M
+06/11/2026 19:22:00,Nandini Soren,nandini.soren238@example.net,BTECH/10238/24,ME,7562578597,7562578597,Java,Please share slides,XL
+06/11/2026 20:58:00,Rahul Oraon,rahul.oraon239@example.org,BTECH/10239/22,ME,9829761483,9829761483,Web Development,,XL
+07/11/2026 09:48:00,Aditya Sharma,aditya.sharma240@example.net,BTECH/10240/24,Chemical,7007216818,,Python,,XL
+07/11/2026 10:57:00,Reyansh Sharma,reyansh.sharma241@example.org,BTECH/10241/23,ECE,6563231389,6563231389,Java,,S
+07/11/2026 11:56:00,Karan Gupta,karan.gupta242@example.com,BTECH/10242/22,Metallurgy,8271403372,8271403372,"Python, Java",,M
+07/11/2026 12:49:00,Vihaan Das,vihaan.das243@example.org,BTECH/10243/22,EEE,+91 90908 55704,9090855704,C++,,M
+07/11/2026 13:47:00,Arjun Choudhary,arjun.choudhary244@example.org,BTECH/10244/23,EEE,7087539417,7087539417,"C++, Java",,S
+07/11/2026 14:32:00,Harsh Mishra,harsh.mishra245@example.org,BTECH/10245/22,ME,7008131635,7008131635,"Python, C++",,M
+07/11/2026 15:56:00,Rohan Kumar,rohan.kumar246@example.com,BTECH/10246/24,EEE,9152159750,9152159750,"Java, DSA",,L
+07/11/2026 16:02:00,Meera Singh,meera.singh247@example.net,BTECH/10247/22,EEE,6031065203,6031065203,"C++, Java",,L
+07/11/2026 17:11:00,Arjun Mahato,arjun.mahato248@example.net,BTECH/10248/23,Chemical,8826546284,8826546284,"Web Development, Python",,L
+07/11/2026 18:14:00,Yash Verma,yash.verma249@example.com,BTECH/10249/24,CE,6643394368,6643394368,Web Development,,XL
+07/11/2026 19:56:00,Vihaan Banerjee,vihaan.banerjee250@example.org,BTECH/10250/23,EEE,7201833376,7201833376,Python,,S
+07/11/2026 20:47:00,Ananya Tiwari,ananya.tiwari251@example.com,BTECH/10251/22,ECE,6848226701,6848226701,Python,,M
+07/11/2026 09:37:00,Aisha Sinha,aisha.sinha252@example.org,BTECH/10252/22,IT,+91 84837 10604,8483710604,Java,,S
+07/11/2026 10:15:00,Pooja Gupta,pooja.gupta253@example.org,BTECH/10253/23,ECE,8983882497,,Web Development,,S
+07/11/2026 11:42:00,Aisha Sinha,aisha.sinha254@example.org,BTECH/10254/22,Chemical,7621650307,,Python,,L
+07/11/2026 12:44:00,Kabir Sharma,kabir.sharma255@example.org,BTECH/10255/22,Chemical,7969033515,,Python,,XL
+07/11/2026 13:54:00,Rohan Sinha,rohan.sinha256@example.org,BTECH/10256/22,EEE,6868212654,,DSA,,M
+07/11/2026 14:48:00,Yash Pandey,yash.pandey257@example.com,btech / 10257/22,ME,8926522930,,DSA,,S
+07/11/2026 15:12:00,Pooja Mishra,pooja.mishra258@example.org,BTECH/10258/22,ECE,7494547072,7494547072,Java,,XL
+07/11/2026 16:34:00,Aarav Jha,aarav.jha259@example.com,BTECH/10259/24,EEE,7649306156,,C++,,S
+07/11/2026 17:13:00,Kabir Jha,kabir.jha260@example.org,BTECH/10260/24,CE,6348075873,6348075873,Java,,M
+07/11/2026 18:46:00,Pooja Sharma,pooja.sharma261@example.org,BTECH/10261/23,EEE,+91 73201 53517,7320153517,Web Development,,S
+07/11/2026 19:31:00,Priya Choudhary,priya.choudhary262@example.net,BTECH/10262/23,Chemical,8378203564,,Java,,M
+07/11/2026 20:00:00,Nikhil Munda,nikhil.munda263@example.net,BTECH/10263/23,Metallurgy,9492874404,,"Web Development, DSA",,XL
+07/11/2026 09:22:00,Harsh Gupta,harsh.gupta264@example.com,BTECH/10264/22,EEE,7450100861,7450100861,"Python, Java",,S
+07/11/2026 10:36:00,Siddharth Gupta,siddharth.gupta265@example.org,BTECH/10265/23,Chemical,9731610146,9731610146,C++,,L
+07/11/2026 11:48:00,Diya Soren,diya.soren266@example.net,BTECH/10266/22,ME,6170808832,,Web Development,,XL
+07/11/2026 12:48:00,Reyansh Prasad,reyansh.prasad267@example.net,BTECH/10267/23,Chemical,7100051106,7100051106,C++,,M
+07/11/2026 13:17:00,Reyansh Banerjee,reyansh.banerjee268@example.org,BTECH/10268/22,Metallurgy,7923127648,,Python,,XL
+07/11/2026 14:35:00,Vihaan Banerjee,vihaan.banerjee269@example.org,BTECH/10269/23,CSE,7317532846,7317532846,Web Development,,L
+07/11/2026 15:37:00,Pooja Sharma,pooja.sharma270@example.net,BTECH/10270/23,IT,+91 72052 78012,7205278012,C++,"First time attending, looking forward",L
+07/11/2026 16:13:00,Priya Kumar,priya.kumar271@example.net,BTECH/10271/22,IT,6737918018,,Python,,XL
+07/11/2026 17:46:00,Riya Prasad,riya.prasad272@example.net,BTECH/10272/24,CE,6395204965,6395204965,"Python, DSA",,S
+07/11/2026 18:38:00,Nandini Rao,nandini.rao273@example.org,BTECH/10273/24,ECE,7694007238,7694007238,C++,,XL
+07/11/2026 19:55:00,Rahul Jha,rahul.jha274@example.com,BTECH/10274/24,CE,8747799934,8747799934,Python,,L
+07/11/2026 20:02:00,Ananya D'Souza,ananya.d.souza275@example.com,BTECH/10275/23,ECE,7387175200,7387175200,Python,Excited!,M
+07/11/2026 09:55:00,Nikhil Choudhary,nikhil.choudhary276@example.org,BTECH/10276/22,Chemical,7095032930,7095032930,"DSA, Web Development",,XL
+07/11/2026 10:07:00,Aisha Tiwari,aisha.tiwari277@example.com,BTECH/10277/22,CSE,7439538543,,DSA,,M
+07/11/2026 11:07:00,Aisha D'Souza,aisha.d.souza278@example.org,BTECH/10278/23,ECE,7400913107,,Python,,M
+07/11/2026 12:53:00,Rohan Prasad,rohan.prasad279@example.net,BTECH/10279/24,Chemical,+91 80121 32385,8012132385,Python,,M
+08/11/2026 13:58:00,Simran Singh,simran.singh280@example.com,BTECH/10280/22,Metallurgy,8387514000,8387514000,"Python, DSA",,L
+08/11/2026 14:36:00,Dev Jha,dev.jha281@example.com,BTECH/10281/24,IT,7327719544,,C++,,L
+08/11/2026 15:00:00,Neha Gupta,neha.gupta282@example.net,BTECH/10282/22,CE,9843821369,9843821369,"C++, Web Development",,XL
+08/11/2026 16:12:00,Aisha Sharma,aisha.sharma283@example.com,BTECH/10283/23,Metallurgy,7634734213,,"Java, C++",,S
+08/11/2026 17:10:00,Ishita Soren,ishita.soren284@example.org,BTECH/10284/22,ME,7510150905,7510150905,DSA,,S
+08/11/2026 18:26:00,Sneha Mishra,sneha.mishra285@example.com,BTECH/10285/22,ME,7847530201,7847530201,"Web Development, DSA",,M
+08/11/2026 19:53:00,Tanvi Tiwari,tanvi.tiwari286@example.net,BTECH/10286/23,Metallurgy,9561064960,9561064960,"C++, Web Development",,S
+08/11/2026 20:58:00,Tanvi Banerjee,tanvi.banerjee287@example.com,BTECH/10287/23,IT,8573166362,8573166362,DSA,,XL
+08/11/2026 09:26:00,Ishita D'Souza,ishita.d.souza288@example.com,BTECH/10288/23,ECE,+91 64253 77932,,DSA,,L
+08/11/2026 10:31:00,Priya Jha,priya.jha289@example.net,BTECH/10289/23,Chemical,9133396189,9133396189,"Java, C++",,S
+08/11/2026 11:59:00,Kavya Soren,kavya.soren290@example.com,BTECH/10290/23,ME,6002703325,,DSA,,M
+08/11/2026 12:05:00,Rahul Rao,rahul.rao291@example.org,BTECH/10291/22,CSE,8549305572,8549305572,"DSA, C++",,M
+08/11/2026 13:00:00,Rohan Gupta,rohan.gupta292@example.com,BTECH/10292/24,CE,6734159457,6734159457,C++,,M
+08/11/2026 14:04:00,Priya Mahato,priya.mahato293@example.net,BTECH/10293/22,IT,9119828085,9119828085,C++,,S
+08/11/2026 15:56:00,Karan Choudhary,karan.choudhary294@example.net,BTECH/10294/23,Chemical,6261165619,6261165619,Web Development,,L
+08/11/2026 16:23:00,Kavya Das,kavya.das295@example.com,BTECH/10295/23,Chemical,6030745804,,Python,,L
+08/11/2026 17:35:00,Aisha Gupta,aisha.gupta296@example.com,BTECH/10296/22,ME,8845448618,8845448618,Python,,L
+08/11/2026 18:00:00,Saanvi Das,saanvi.das297@example.net,BTECH/10297/22,Metallurgy,+91 70345 62277,,"Java, Web Development",,M
+08/11/2026 19:49:00,Diya Sinha,diya.sinha298@example.com,BTECH/10298/22,CSE,8191443553,,Python,,S
+08/11/2026 20:44:00,Harsh Verma,harsh.verma299@example.org,BTECH/10299/24,EEE,9793405025,,Python,,S
+08/11/2026 09:21:00,Priya Verma,priya.verma300@example.com,BTECH/10300/24,CSE,8076803361,8076803361,"DSA, Java",,M
+08/11/2026 10:44:00,Dev D'Souza,dev.d.souza301@example.org,BTECH/10301/23,Chemical,6092351578,6092351578,Java,,L
+08/11/2026 11:58:00,Ananya Sinha,ananya.sinha302@example.com,BTECH/10302/23,ME,7764610165,,Web Development,,L
+08/11/2026 12:44:00,Harsh Banerjee,harsh.banerjee303@example.net,BTECH/10303/22,EEE,6846478424,6846478424,C++,,L
+08/11/2026 13:10:00,Nikhil Pandey,nikhil.pandey304@exmaple.com,BTECH/10304/24,IT,6682627139,,Java,,M
+08/11/2026 14:18:00,Aisha Kumar,aisha.kumar305@example.org,BTECH/10305/22,ME,6545863875,6545863875,C++,Please share slides,M
+08/11/2026 15:53:00,Aryan Mahato,aryan.mahato306@example.org,BTECH/10306/24,ME,+91 79672 91963,7967291963,DSA,Excited!,L
+08/11/2026 16:43:00,Vihaan Pandey,vihaan.pandey307@example.com,btech / 10307/22,ME,9799192855,9799192855,Python,,S
+08/11/2026 17:47:00,Aarav Tiwari,aarav.tiwari308@example.org,BTECH/10308/22,Chemical,7230634901,,DSA,,L
+08/11/2026 18:10:00,Pooja Kumar,pooja.kumar309@example.net,BTECH/10309/24,ECE,7731483123,,Web Development,,M
+08/11/2026 19:16:00,Neha Mahato,neha.mahato310@example.net,BTECH/10310/23,IT,8800202487,8800202487,C++,Excited!,M
+08/11/2026 20:18:00,Aarav Rao,aarav.rao311@example.org,BTECH/10311/24,ME,9770085206,,DSA,,S
+08/11/2026 09:12:00,Dev Kumar,dev.kumar312@example.com,BTECH/10312/23,CE,7006833762,7006833762,Python,,S
+08/11/2026 10:11:00,Aarav Kumar,aarav.kumar313@example.org,BTECH/10313/23,CSE,9732499033,,"Web Development, C++",,XL
+08/11/2026 11:45:00,Meera Kumar,meera.kumar314@example.com,BTECH/10314/23,Metallurgy,7969900436,7969900436,C++,Excited!,M
+08/11/2026 12:03:00,Aditya D'Souza,aditya.d.souza315@example.com,BTECH/10315/23,CE,+91 67372 86511,,Python,,L
+08/11/2026 13:02:00,Harsh Sinha,harsh.sinha316@example.net,BTECH/10316/22,ME,7752526276,7752526276,"Web Development, Python",,M
+08/11/2026 14:33:00,Ishita Choudhary,ishita.choudhary317@example.org,BTECH/10317/23,EEE,7686982968,7686982968,Web Development,,XL
+08/11/2026 15:26:00,Yash Banerjee,yash.banerjee318@example.org,BTECH/10318/22,ECE,9250291352,,Web Development,,XL
+08/11/2026 16:07:00,Kavya Sharma,kavya.sharma319@example.org,BTECH/10319/23,Metallurgy,8173726367,,"DSA, Java",,L
+09/11/2026 17:23:00,Saanvi Kumar,saanvi.kumar320@example.org,BTECH/10320/24,CE,9069296736,,"C++, Java",,XL
+09/11/2026 18:43:00,Sneha Pandey,sneha.pandey321@example.net,BTECH/10321/23,CSE,7099708014,7099708014,Python,"First time attending, looking forward",XL
+09/11/2026 19:47:00,Saanvi Jha,saanvi.jha322@example.com,BTECH/10322/23,EEE,8391635182,,"Web Development, Python",,XL
+09/11/2026 20:41:00,Yash Prasad,yash.prasad323@example.net,BTECH/10323/24,CE,7818276360,,Web Development,,L
+09/11/2026 09:03:00,Rahul Banerjee,rahul.banerjee324@example.com,BTECH/10324/24,ME,+91 61224 48639,6122448639,DSA,,M
+09/11/2026 10:53:00,Karan Choudhary,karan.choudhary325@example.com,BTECH/10325/22,EEE,8980333518,,Python,,M
+09/11/2026 11:35:00,Rahul Jha,rahul.jha326@example.com,BTECH/10326/22,IT,7966323342,,"DSA, C++",,M
+09/11/2026 12:40:00,Saanvi Oraon,saanvi.oraon327@example.com,BTECH/10327/22,ME,7788204703,7788204703,Python,,L
+09/11/2026 13:00:00,Pooja Tiwari,pooja.tiwari328@example.com,BTECH/10328/24,CSE,9259518346,,"DSA, Java",,L
+09/11/2026 14:16:00,Harsh Mishra,harsh.mishra329@example.com,BTECH/10329/23,Metallurgy,7992677811,7992677811,Java,,S
+09/11/2026 15:13:00,Karan Mahato,karan.mahato330@example.org,BTECH/10330/24,ME,9342656305,9342656305,DSA,,L
+09/11/2026 16:36:00,Pooja Sharma,pooja.sharma331@example.com,BTECH/10331/23,IT,9234005720,,Web Development,,L
+09/11/2026 17:09:00,Harsh Sinha,harsh.sinha332@example.com,BTECH/10332/24,CE,7028827399,7028827399,Web Development,,M
+09/11/2026 18:49:00,Riya Pandey,riya.pandey333@example.com,BTECH/10333/23,CE,+91 71095 78759,7109578759,C++,,M
+09/11/2026 19:14:00,Simran Kumar,simran.kumar334@example.org,BTECH/10334/23,ECE,7606196968,,Java,,M
+09/11/2026 20:24:00,Meera Oraon,meera.oraon335@example.com,BTECH/10335/24,CSE,7246161019,7246161019,DSA,,XL
+09/11/2026 09:28:00,Aryan Sharma,aryan.sharma336@example.com,BTECH/10336/24,ME,8647506193,,"Python, DSA",,XL
+09/11/2026 10:30:00,Harsh Verma,harsh.verma337@example.com,BTECH/10337/24,CE,6732722715,6732722715,C++,,S
+09/11/2026 11:52:00,Aryan D'Souza,aryan.d.souza338@example.com,BTECH/10338/22,EEE,8821900322,8821900322,Java,,L
+09/11/2026 12:05:00,Riya Soren,riya.soren339@example.org,BTECH/10339/22,ECE,6962541777,6962541777,Java,,L
+09/11/2026 13:30:00,Tanvi Singh,tanvi.singh340@example.com,BTECH/10340/24,ECE,7301202006,,"C++, DSA",,M
+09/11/2026 14:06:00,Aditya Singh,aditya.singh341@example.org,BTECH/10341/23,CSE,9997774058,,DSA,,M
+09/11/2026 15:02:00,Saanvi Das,saanvi.das342@example.org,BTECH/10342/22,CSE,+91 61635 14395,6163514395,Python,,L
+09/11/2026 16:08:00,Nikhil Munda,nikhil.munda343@example.org,BTECH/10343/23,ECE,7850393297,7850393297,"C++, Java",,L
+09/11/2026 17:08:00,Meera Banerjee,meera.banerjee344@example.org,BTECH/10344/22,EEE,8492190811,8492190811,Java,,M
+09/11/2026 18:23:00,Ananya Munda,ananya.munda345@example.net,BTECH/10345/22,ECE,9034651420,,DSA,,S
+09/11/2026 19:47:00,Arjun Verma,arjun.verma346@example.net,BTECH/10346/24,Chemical,7574210997,,"C++, Java",,S
+09/11/2026 20:44:00,Diya Rao,diya.rao347@example.com,BTECH/10347/23,EEE,7722838951,7722838951,Python,,S
+09/11/2026 09:13:00,Rahul Mishra,rahul.mishra348@example.com,BTECH/10348/23,Chemical,7574840867,7574840867,"Java, Web Development",,M
+09/11/2026 10:49:00,Dev Mishra,dev.mishra349@example.net,BTECH/10349/24,Metallurgy,8431023621,,Python,,L
+09/11/2026 11:55:00,Siddharth Munda,siddharth.munda350@example.net,BTECH/10350/24,Metallurgy,6316452257,6316452257,Web Development,,XL
+09/11/2026 12:45:00,Aisha Soren,aisha.soren351@example.org,BTECH/10351/22,IT,+91 94683 34521,,"Web Development, Python",,L
+09/11/2026 13:09:00,Simran Munda,simran.munda352@example.com,BTECH/10352/24,Chemical,8418062160,8418062160,DSA,,M
+09/11/2026 14:00:00,Reyansh Choudhary,reyansh.choudhary353@example.com,BTECH/10353/24,ECE,8181075544,,"DSA, Web Development",,M
+09/11/2026 15:50:00,Riya Verma,riya.verma354@example.org,BTECH/10354/23,ME,9479164085,9479164085,Web Development,,L
+09/11/2026 16:39:00,Harsh Sharma,harsh.sharma355@example.org,BTECH/10355/24,ME,9018267330,,DSA,,M
+09/11/2026 17:46:00,Aisha Jha,aisha.jha356@example.net,BTECH/10356/24,CSE,9140830289,9140830289,Java,,M
+09/11/2026 18:28:00,Aryan Jha,aryan.jha357@example.com,btech / 10357/22,EEE,6490779190,6490779190,DSA,,L
+09/11/2026 19:38:00,Harsh Singh,harsh.singh358@example.org,BTECH/10358/24,IT,6226251576,6226251576,Python,,S
+09/11/2026 20:07:00,Harsh Sharma,harsh.sharma359@example.net,BTECH/10359/23,ME,9599179884,9599179884,Python,,L
+10/11/2026 09:01:00,Meera Mishra,meera.mishra360@example.net,BTECH/10360/24,Chemical,+91 96864 50362,,Web Development,,XL
+10/11/2026 10:47:00,Rahul Soren,rahul.soren361@example.org,BTECH/10361/24,CSE,8724197328,8724197328,DSA,,XL
+10/11/2026 11:13:00,Nandini Munda,nandini.munda362@example.com,BTECH/10362/23,Chemical,8709107400,,DSA,,S
+10/11/2026 12:11:00,Vihaan Banerjee,vihaan.banerjee363@example.com,BTECH/10363/23,CE,9219445764,9219445764,DSA,Please share slides,XL
+10/11/2026 13:38:00,Siddharth Banerjee,siddharth.banerjee364@example.com,BTECH/10364/24,CSE,8063443564,8063443564,"DSA, Java",,L
+10/11/2026 14:46:00,Neha Mahato,neha.mahato365@example.com,BTECH/10365/24,ECE,9653326043,,C++,,M
+10/11/2026 15:53:00,Saanvi Mahato,saanvi.mahato366@example.com,BTECH/10366/22,ECE,7093236004,,Python,"First time attending, looking forward",M
+10/11/2026 16:52:00,Siddharth Banerjee,siddharth.banerjee367@example.com,BTECH/10367/22,IT,7356029276,7356029276,Java,,M
+10/11/2026 17:38:00,Ishita Kumar,ishita.kumar368@example.com,BTECH/10368/24,CSE,8273151445,,Java,,L
+10/11/2026 18:45:00,Harsh Banerjee,harsh.banerjee369@example.org,BTECH/10369/22,CSE,+91 89148 07237,8914807237,DSA,,XL
+10/11/2026 19:01:00,Riya Verma,riya.verma370@example.org,BTECH/10370/22,EEE,9717755388,9717755388,C++,Excited!,XL
+10/11/2026 20:26:00,Diya Mahato,diya.mahato371@example.net,BTECH/10371/23,CE,6441662458,6441662458,DSA,Please share slides,L
+10/11/2026 09:29:00,Aarav Kumar,aarav.kumar372@example.net,BTECH/10372/24,CE,6444949913,,Web Development,,S
+10/11/2026 10:53:00,Nandini Munda,nandini.munda373@example.com,BTECH/10373/24,IT,7249156155,7249156155,C++,,M
+10/11/2026 11:45:00,Pooja Das,pooja.das374@example.org,BTECH/10374/23,EEE,6309518642,,Java,,M
+10/11/2026 12:59:00,Diya Sharma,diya.sharma375@example.org,BTECH/10375/22,IT,8662368397,,Java,,S
+10/11/2026 13:27:00,Kabir Gupta,kabir.gupta376@example.com,BTECH/10376/23,Chemical,9893364906,9893364906,C++,,S
+10/11/2026 14:08:00,Ananya D'Souza,ananya.d.souza377@example.net,BTECH/10377/24,ECE,6407665790,6407665790,C++,"First time attending, looking forward",L
+10/11/2026 15:25:00,Pooja Mishra,pooja.mishra378@example.org,BTECH/10378/22,IT,+91 97974 99103,9797499103,Java,,XL
+10/11/2026 16:50:00,Reyansh Oraon,reyansh.oraon379@example.com,BTECH/10379/23,ME,6724798733,,Python,,L
+10/11/2026 17:25:00,Tanvi Tiwari,tanvi.tiwari380@example.org,BTECH/10380/24,ME,8939214605,8939214605,C++,,S
+10/11/2026 18:48:00,Siddharth Jha,siddharth.jha381@example.org,BTECH/10381/22,CE,6883926993,,Java,,XL
+10/11/2026 19:08:00,Neha Oraon,neha.oraon382@example.com,BTECH/10382/24,CE,8305196924,,Python,,L
+10/11/2026 20:47:00,Neha Soren,neha.soren383@example.net,BTECH/10383/23,CSE,8967304519,8967304519,Web Development,,M
+10/11/2026 09:19:00,Priya Verma,priya.verma384@example.org,BTECH/10384/22,CSE,9876813557,9876813557,C++,,L
+10/11/2026 10:56:00,Aryan Choudhary,aryan.choudhary385@example.com,BTECH/10385/22,CE,7190039019,7190039019,"Python, Java",,S
+10/11/2026 11:58:00,Siddharth Singh,siddharth.singh386@example.org,BTECH/10386/23,EEE,8410240606,,C++,,L
+10/11/2026 12:58:00,Aryan Singh,aryan.singh387@example.org,BTECH/10387/23,CSE,+91 90015 59450,9001559450,DSA,"First time attending, looking forward",L
+10/11/2026 13:42:00,Rohan Tiwari,rohan.tiwari388@example.com,BTECH/10388/23,Metallurgy,6536230134,,"Java, Web Development",,XL
+10/11/2026 14:22:00,Sneha Kumar,sneha.kumar389@example.org,BTECH/10389/22,IT,6531294593,6531294593,C++,,S
+10/11/2026 15:53:00,Karan Mishra,karan.mishra390@example.net,BTECH/10390/22,ME,7299228702,,Web Development,Please share slides,M
+10/11/2026 16:01:00,Meera Singh,meera.singh391@example.org,BTECH/10391/24,Chemical,6040591629,6040591629,C++,,M
+10/11/2026 17:39:00,Harsh Soren,harsh.soren392@example.org,BTECH/10392/24,ME,7264304485,,Java,,L
+10/11/2026 18:09:00,Nandini Soren,nandini.soren393@example.org,BTECH/10393/22,EEE,9880314155,,"Python, Web Development",,L
+10/11/2026 19:35:00,Harsh Das,harsh.das394@example.net,BTECH/10394/24,CE,6252844121,,Python,,S
+10/11/2026 20:41:00,Ishita Choudhary,ishita.choudhary395@example.com,BTECH/10395/23,CE,8419571621,,Python,,XL
+10/11/2026 09:36:00,Diya Singh,diya.singh396@example.org,BTECH/10396/23,Metallurgy,+91 76419 54534,,DSA,,M
+10/11/2026 10:44:00,Simran Pandey,simran.pandey397@example.org,BTECH/10397/23,CSE,9256084166,9256084166,Web Development,,XL
+10/11/2026 11:04:00,Priya Prasad,priya.prasad398@example.com,BTECH/10398/22,ME,9972936325,,Web Development,,L
+10/11/2026 12:33:00,Aisha Pandey,aisha.pandey399@example.org,BTECH/10399/23,IT,6685428163,6685428163,DSA,,L
+05/11/2026 18:00:00,Kabir Sharma,kabir.sharma4@example.net,BTECH/10004/22,Chemical,8855506522,8855506522,DSA,,S
+06/11/2026 10:00:00,Saanvi Munda,,BTECH/10011/22,Chemical,6738738421,,Python,,M
+07/11/2026 11:30:00,Vihaan Mishra,vihaan.mishra19@example.org,BTECH/10019/22,CE,9925888485,,DSA,"First time attending, looking forward",S

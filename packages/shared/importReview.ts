@@ -6,7 +6,7 @@ export type ColumnMapping = {
   dateFormat?: "auto" | "day_first" | "month_first" | "iso";
 };
 
-type Status = "new" | "unchanged" | "changed" | "duplicate" | "possible_duplicate" | "error";
+export type ReviewState = "new" | "unchanged" | "changed" | "duplicate" | "possible_duplicate" | "error";
 type Identity = "roll_no" | "email";
 
 export type Participant = {
@@ -21,15 +21,31 @@ export type Participant = {
   extra: Record<string, string>;
 };
 
+/** A registration already stored for the event, with its session keys. */
+export type Existing = Participant & { id: string; sessions: string[] };
+
+/** Fields the import may compare and update, keyed as they are stored. */
+export type DiffField = Exclude<keyof Participant, "extra"> | "sessions" | `extra.${string}`;
+export type Difference = { field: DiffField; before: string | null; after: string | null };
+
 export type ReviewRow = {
   row: number;
   values: Participant;
   sessions: string[];
-  state: Status;
+  state: ReviewState;
   issues: string[];
+  /** Existing participant this row matched (changed and unchanged rows). */
+  match?: string;
+  /** Field-by-field difference against `match` (changed rows). */
+  diff?: Difference[];
+  /** Rows sharing an email or roll number inside the file share a group number. */
+  group?: number;
 };
 
 const clean = (value: string) => value.trim().replace(/\s+/g, " ");
+/** Normalised session key: lower case with all whitespace removed (plan §9.3). */
+export const sessionKey = (name: string) => name.toLowerCase().replace(/\s/g, "");
+
 function phone(value: string) {
   return value.replace(/\D/g, "").replace(/^(?:0|91)(?=[6-9]\d{9}$)/, "");
 }
@@ -85,7 +101,7 @@ export function validateRows(rows: string[][], mapping: ColumnMapping[], identit
       if (field === "extra" && key) extra[key] = value;
       else if (field === "sessions") {
         const items = (splitSessions ? value.split(",") : [value]).map(clean).filter(Boolean);
-        sessions = [...new Map(items.map((item) => [item.toLowerCase().replace(/\s/g, ""), item])).values()];
+        sessions = [...new Map(items.map((item) => [sessionKey(item), item])).values()];
       } else fields.set(field, value);
     });
     const name = clean(fields.get("name") ?? "");
@@ -116,15 +132,83 @@ export function validateRows(rows: string[][], mapping: ColumnMapping[], identit
   });
 }
 
-export function classifyRows(rows: ReviewRow[], existing: Participant[], identity: Identity): ReviewRow[] {
-  const counts = new Map<string, number>();
-  for (const { values } of rows) {
-    for (const key of [values.email && `email:${values.email}`, values.roll_no && `roll:${values.roll_no}`]) {
-      if (key) counts.set(key, (counts.get(key) ?? 0) + 1);
+/** Mapping field names → participant columns. Only mapped columns are compared or updated. */
+const columnFor: Record<string, Exclude<keyof Participant, "extra">> = {
+  name: "name", email: "email", roll_no: "roll_no", branch: "branch", phone: "contact_number",
+  whatsapp: "whatsapp_number", feedback: "feedback", registered_at: "registered_at",
+};
+
+export function mappedColumns(mapping: ColumnMapping[]) {
+  return {
+    columns: mapping.map(({ field }) => columnFor[field]).filter(Boolean),
+    sessions: mapping.some(({ field }) => field === "sessions"),
+  };
+}
+
+export type ClassifyOptions = {
+  /** Columns the CSV supplies. Defaults to every column, with sessions. */
+  mapped?: ReturnType<typeof mappedColumns>;
+  /** Session alias key → canonical session key. */
+  aliases?: ReadonlyMap<string, string>;
+};
+
+function differences(value: ReviewRow, match: Existing, options: Required<ClassifyOptions>): Difference[] {
+  const result: Difference[] = [];
+  for (const field of options.mapped.columns) {
+    const before = match[field];
+    const after = value.values[field];
+    const same = field === "registered_at" && before && after ? Date.parse(before) === Date.parse(after) : before === after;
+    if (!same) result.push({ field, before, after });
+  }
+  for (const [key, after] of Object.entries(value.values.extra)) {
+    const before = match.extra[key] ?? "";
+    if (before !== after) result.push({ field: `extra.${key}`, before: before || null, after: after || null });
+  }
+  if (options.mapped.sessions) {
+    const canonical = (key: string) => options.aliases.get(key) ?? key;
+    const before = [...new Set(match.sessions.map(canonical))].sort();
+    const after = [...new Set(value.sessions.map((name) => canonical(sessionKey(name))))].sort();
+    if (before.join("\n") !== after.join("\n")) {
+      result.push({ field: "sessions", before: match.sessions.join(", ") || null, after: value.sessions.join(", ") || null });
     }
   }
+  return result;
+}
+
+export function classifyRows(rows: ReviewRow[], existing: Existing[], identity: Identity, options: ClassifyOptions = {}): ReviewRow[] {
+  const settings: Required<ClassifyOptions> = {
+    mapped: options.mapped ?? { columns: Object.values(columnFor), sessions: true },
+    aliases: options.aliases ?? new Map(),
+  };
+
+  // Group in-file duplicates: rows sharing an email or a roll number, transitively.
+  const parent = new Map<number, number>();
+  const find = (row: number): number => {
+    const next = parent.get(row) ?? row;
+    if (next === row) return row;
+    const root = find(next);
+    parent.set(row, root);
+    return root;
+  };
+  const owners = new Map<string, number>();
+  for (const { row, values, state } of rows) {
+    if (state === "error") continue;
+    for (const key of [`email:${values.email}`, values.roll_no && `roll:${values.roll_no}`]) {
+      if (!key) continue;
+      const owner = owners.get(key);
+      if (owner === undefined) owners.set(key, row);
+      else parent.set(find(row), find(owner));
+    }
+  }
+  const sizes = new Map<number, number>();
+  for (const { row, state } of rows) if (state !== "error") sizes.set(find(row), (sizes.get(find(row)) ?? 0) + 1);
+  const groupNumbers = new Map<number, number>();
+  for (const { row, state } of rows) {
+    const root = find(row);
+    if (state !== "error" && (sizes.get(root) ?? 0) > 1 && !groupNumbers.has(root)) groupNumbers.set(root, groupNumbers.size + 1);
+  }
+
   const names = (item: Participant) => item.branch && `${item.name.toLowerCase()}:${item.branch.toLowerCase()}`;
-  const fields: (keyof Participant)[] = ["name","email","roll_no","branch","contact_number","whatsapp_number","feedback","registered_at"];
   return rows.map((row) => {
     if (row.state === "error") return row;
     const value = row.values;
@@ -136,16 +220,37 @@ export function classifyRows(rows: ReviewRow[], existing: Participant[], identit
       || (value.contact_number && candidate.contact_number === value.contact_number)
       || (names(value) && names(candidate) === names(value))
     ));
-    const equal = match && fields.every((field) => field === "registered_at" && match.registered_at && value.registered_at
-      ? Date.parse(match.registered_at) === Date.parse(value.registered_at) : match[field] === value[field])
-      && Object.keys(match.extra).length === Object.keys(value.extra).length
-      && Object.entries(value.extra).every(([key, extra]) => match.extra[key] === extra);
-    if (matches.length === 1 && equal) return { ...row, state: "unchanged" };
-    if (matches.length > 1 || conflict) return { ...row, state: "possible_duplicate", issues: [...row.issues, "databaseDuplicate"] };
-    if (match) return { ...row, state: "changed", issues: [...row.issues, "changed"] };
-    if ((counts.get(`email:${value.email}`) ?? 0) > 1 || (counts.get(`roll:${value.roll_no}`) ?? 0) > 1) {
-      return { ...row, state: "duplicate", issues: [...row.issues, "fileDuplicate"] };
+    const group = groupNumbers.get(find(row.row));
+    // An exact match is unchanged even when another registration shares its email
+    // (two people kept apart earlier), so re-uploading the same file changes nothing.
+    const exact = matches.find((candidate) => !differences(row, candidate, settings).length);
+    if (exact) return { ...row, state: "unchanged", match: exact.id };
+    if (matches.length > 1 || conflict) {
+      return { ...row, state: "possible_duplicate", issues: [...row.issues, "databaseDuplicate"] };
     }
+    if (match) {
+      const diff = differences(row, match, settings);
+      if (group) return { ...row, state: "possible_duplicate", issues: [...row.issues, "fileDuplicate"] };
+      return { ...row, state: "changed", issues: [...row.issues, "changed"], match: match.id, diff };
+    }
+    if (group) return { ...row, state: "duplicate", issues: [...row.issues, "fileDuplicate"], group };
     return row;
   });
+}
+
+/** Counts stored with a staged batch (plan §6.3). */
+export function reviewCounts(rows: ReviewRow[]) {
+  const count = (state: ReviewState) => rows.filter((row) => row.state === state).length;
+  return {
+    rows: rows.length,
+    valid: rows.length - count("error"),
+    warnings: rows.filter((row) => row.state !== "error" && row.issues.some((issue) =>
+      ["emailTypo", "phone", "whatsapp", "feedback", "timestamp"].includes(issue))).length,
+    errors: count("error"),
+    duplicates: count("duplicate"),
+    possible_duplicates: count("possible_duplicate"),
+    new: count("new"),
+    unchanged: count("unchanged"),
+    changed: count("changed"),
+  };
 }

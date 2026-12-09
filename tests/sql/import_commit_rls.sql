@@ -20,7 +20,7 @@ select set_config('test.batch', public.stage_import(
     {"row":2,"state":"duplicate","values":{"name":"Anil","email":"shared@example.invalid","roll_no":"A2","extra":{}},"sessions":["c plus plus","Python"]},
     {"row":3,"state":"duplicate","values":{"name":"Duplicate","email":"other@example.invalid","roll_no":"A2","extra":{}},"sessions":[]},
     {"row":4,"state":"error","values":{},"sessions":[]}
-  ]'
+  ]', 'fixture.csv', '{"rows":4}'
 )::text, true);
 
 set local role authenticated;
@@ -28,7 +28,7 @@ select set_config('request.jwt.claim.sub', current_setting('test.volunteer'), tr
 select set_config('request.jwt.claims', '{"aal":"aal2"}', true);
 do $$
 begin
-  perform public.import_commit(current_setting('test.batch')::uuid, array[1]);
+  perform public.import_commit(current_setting('test.batch')::uuid, '[{"row":1,"action":"import"}]');
   raise exception 'Volunteer committed a batch';
 exception when insufficient_privilege then null;
 end;
@@ -37,7 +37,7 @@ $$;
 select set_config('request.jwt.claim.sub', current_setting('test.admin'), true);
 do $$
 begin
-  perform public.stage_import(current_setting('test.event')::uuid, current_setting('test.admin')::uuid, '[]', 'roll_no', 'Asia/Kolkata', '[]');
+  perform public.stage_import(current_setting('test.event')::uuid, current_setting('test.admin')::uuid, '[]', 'roll_no', 'Asia/Kolkata', '[]', null, null);
   raise exception 'Admin could directly stage unvalidated data';
 exception when insufficient_privilege then null;
 end;
@@ -48,16 +48,17 @@ declare
   batch uuid := current_setting('test.batch')::uuid;
 begin
   begin
-    perform public.import_commit(batch, array[1, 4]);
+    perform public.import_commit(batch, '[{"row":1,"action":"import"},{"row":4,"action":"import"}]');
     raise exception 'Invalid row committed';
-  exception when sqlstate 'PT409' then null;
+  exception when invalid_parameter_value then null;
   end;
   begin
-    perform public.import_commit(batch, array[1, 2, 3]);
+    perform public.import_commit(batch, '[{"row":1,"action":"import"},{"row":2,"action":"import"},{"row":3,"action":"import"}]');
     raise exception 'Duplicate roll committed';
   exception when unique_violation then null;
   end;
-  if public.import_commit(batch, array[1, 2]) <> 2 or public.import_commit(batch, array[2, 1]) <> 2 then
+  if public.import_commit(batch, '[{"row":1,"action":"import"},{"row":2,"action":"import"}]') ->> 'added' <> '2'
+    or public.import_commit(batch, '[{"row":1,"action":"import"},{"row":2,"action":"import"}]') ->> 'added' <> '2' then
     raise exception 'Import or retry failed';
   end if;
 end;

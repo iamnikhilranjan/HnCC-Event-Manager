@@ -1,0 +1,89 @@
+import { describe, expect, test } from "vitest";
+import {
+  buildPassMessage, dateRange, formatPassCode, renderTemplate, unknownTokens, type PassEmailData,
+} from "../../../packages/shared/passEmail";
+
+const data: PassEmailData = {
+  name: "Asha Rao", participantCode: "HN-0042", sessions: ["Day 1", "Day 2"], extra: { tshirt: "M" },
+  eventName: "Hack Night", venue: "Main Hall", startDate: "2027-01-14", endDate: "2027-01-15",
+  dailyTime: "9:00 AM", passLink: "https://events.example.test/p/ABCD",
+};
+
+function decodeParts(message: string) {
+  return [...message.matchAll(/Content-Transfer-Encoding: base64\r\n(?:.*\r\n)*?\r\n([A-Za-z0-9+/=\r\n]+?)\r\n--/g)]
+    .map(([, body]) => Buffer.from(body.replace(/\r\n/g, ""), "base64"));
+}
+
+describe("pass email", () => {
+  test("finds unknown tokens", () => {
+    expect(unknownTokens("Hi {{ name }} {{extra.tshirt}} {{extra.diet}} {{nope}}", ["tshirt"]))
+      .toEqual(["extra.diet", "nope"]);
+  });
+
+  test("renders tokens and leaves unknown ones visible", () => {
+    expect(renderTemplate("{{name}} · {{sessions}} · {{date_range}} · {{extra.tshirt}} · {{extra.none}} · {{x}}", data))
+      .toBe("Asha Rao · Day 1, Day 2 · 14–15 January 2027 · M ·  · {{x}}");
+  });
+
+  test("drops lines whose placeholders are all empty", () => {
+    const sparse = { ...data, sessions: [], venue: null };
+    expect(renderTemplate("Hi {{name}},\n\nSessions: {{sessions}}\nVenue: {{venue}}\nDates: {{date_range}}\nNo tokens here", sparse))
+      .toBe("Hi Asha Rao,\n\nDates: 14–15 January 2027\nNo tokens here");
+    expect(renderTemplate("Where: {{venue}} on {{date_range}}", sparse)).toBe("Where:  on 14–15 January 2027");
+  });
+
+  test("formats date ranges", () => {
+    expect(dateRange("2027-01-14", null)).toBe("14 January 2027");
+    expect(dateRange("2027-01-31", "2027-02-01")).toBe("31 January–1 February 2027");
+    expect(dateRange(null, null)).toBe("");
+  });
+
+  test("groups pass codes", () => {
+    expect(formatPassCode("7K3MQ9XD4HTR2WZP8N")).toBe("7K3M-Q9XD-4HTR-2WZP-8N");
+  });
+
+  test("builds a multipart message with inline QR and attachment", () => {
+    const qrPng = new Uint8Array([137, 80, 78, 71, 1, 2, 3]);
+    const message = buildPassMessage({
+      from: { name: "HnCC Events", email: "events@example.test" }, replyTo: "help@example.test",
+      to: "asha@example.test", subject: "Your pass — Hack Night", body: "Hello <Asha>\n\nSee you.",
+      code: "7K3M-Q9XD", passLink: data.passLink, qrPng, boundary: "b1",
+      headers: { "X-SES-CONFIGURATION-SET": "hncc" },
+    });
+    expect(message).toContain('From: "HnCC Events" <events@example.test>');
+    expect(message).toContain("Reply-To: help@example.test");
+    expect(message).toMatch(/Subject: =\?UTF-8\?B\?.+\?=/);
+    expect(message).toContain("X-SES-CONFIGURATION-SET: hncc");
+    expect(message).toContain("Content-ID: <qr-b1@hncc>");
+    expect(message).toContain('Content-Disposition: attachment; filename="pass.png"');
+    const [text, html, inline, attachment] = decodeParts(message);
+    expect(text.toString()).toContain("type this code: 7K3M-Q9XD");
+    expect(text.toString()).toContain("A newer email replaces this pass");
+    expect(html.toString()).toContain("Hello &lt;Asha&gt;");
+    expect(html.toString()).toContain('src="cid:qr-b1@hncc"');
+    expect([...inline]).toEqual([...qrPng]);
+    expect([...attachment]).toEqual([...qrPng]);
+  });
+
+  test("rejects header injection", () => {
+    expect(() => buildPassMessage({
+      from: { name: null, email: "a@example.test" }, to: "b@example.test\r\nBcc: x@example.test",
+      subject: "s", body: "b", code: "c", passLink: "l", qrPng: new Uint8Array(),
+    })).toThrow();
+  });
+});
+
+describe("qr png", () => {
+  test("encodes a crisp greyscale PNG", async () => {
+    const { qrMatrixPng } = await import("../../../packages/shared/qrPng");
+    const { inflateSync } = await import("node:zlib");
+    const png = await qrMatrixPng([1, 0, 0, 1], 2, 80, 1);
+    expect([...png.subarray(0, 8)]).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
+    const view = new DataView(png.buffer);
+    expect(view.getUint32(16)).toBe(80); // 4 modules × 20 px
+    const idatLength = view.getUint32(33);
+    const raw = inflateSync(png.subarray(41, 41 + idatLength));
+    const pixel = (x: number, y: number) => raw[y * 81 + 1 + x];
+    expect([pixel(5, 5), pixel(25, 25), pixel(45, 25), pixel(45, 45)]).toEqual([255, 0, 255, 0]);
+  });
+});

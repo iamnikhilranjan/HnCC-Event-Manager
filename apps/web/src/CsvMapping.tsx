@@ -3,6 +3,8 @@ import Papa from "papaparse";
 import type { ReviewRow } from "../../../packages/shared/importReview";
 import { copy } from "./copy";
 import { eventRequest } from "./eventApi";
+import { ImportHistory } from "./ImportHistory";
+import { ImportReview, type CommitResult, type SessionReview } from "./ImportReview";
 
 const messages = copy.csv;
 type Field = keyof typeof messages.fields;
@@ -25,6 +27,7 @@ const aliases: Record<string, Field> = {
   email: "email", emailaddress: "email", emailid: "email", mailid: "email",
   roll: "roll_no", rollno: "roll_no", rollnumber: "roll_no", registrationnumber: "roll_no",
   branch: "branch", department: "branch", phone: "phone", phonenumber: "phone", mobilenumber: "phone",
+  contactnumber: "phone", mobile: "phone",
   whatsapp: "whatsapp", whatsappnumber: "whatsapp", session: "sessions", sessions: "sessions",
   sessionyouwanttoattend: "sessions", timestamp: "registered_at", registeredat: "registered_at",
   feedback: "feedback", suggestionsfeedback: "feedback",
@@ -49,11 +52,10 @@ export function CsvMapping({ eventId, projectUrl, headers }: {
   const [settings, setSettings] = useState<EventMapping>();
   const [columns, setColumns] = useState<Column[]>([]);
   const [rows, setRows] = useState<string[][]>([]);
-  const [review, setReview] = useState<ReviewRow[]>([]);
-  const [batchId, setBatchId] = useState<string>();
-  const [selected, setSelected] = useState<number[]>([]);
-  const [committing, setCommitting] = useState(false);
-  const [filter, setFilter] = useState<ReviewRow["state"] | "all">("all");
+  const [filename, setFilename] = useState("");
+  const [review, setReview] = useState<{ rows: ReviewRow[]; sessions: SessionReview; batchId?: string }>();
+  const [reviewCount, setReviewCount] = useState(0);
+  const [historyVersion, setHistoryVersion] = useState(0);
   const [reviewing, setReviewing] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -71,9 +73,7 @@ export function CsvMapping({ eventId, projectUrl, headers }: {
   }, [eventId, projectUrl, headers]);
 
   function clearReview() {
-    setReview([]);
-    setBatchId(undefined);
-    setSelected([]);
+    setReview(undefined);
   }
 
   function readFile(event: ChangeEvent<HTMLInputElement>) {
@@ -81,6 +81,7 @@ export function CsvMapping({ eventId, projectUrl, headers }: {
     if (!file || !settings) return;
     setColumns([]);
     setRows([]);
+    setFilename(file?.name ?? "");
     clearReview();
     setError("");
     setNotice("");
@@ -155,7 +156,7 @@ export function CsvMapping({ eventId, projectUrl, headers }: {
     && columns.every((column, index) => column.mapping.header === settings.mapping?.[index].header);
 
   async function reviewRows() {
-    if (!mappingSaved || busy || reviewing || committing) return;
+    if (!mappingSaved || busy || reviewing) return;
     setError("");
     setNotice("");
     clearReview();
@@ -167,15 +168,13 @@ export function CsvMapping({ eventId, projectUrl, headers }: {
     try {
       const response = await fetch(new URL("/functions/v1/import-validate", projectUrl), {
         method: "POST", headers,
-        body: JSON.stringify({ eventId, headings: columns.map(({ mapping }) => mapping.header), rows, stage: true }),
+        body: JSON.stringify({ eventId, headings: columns.map(({ mapping }) => mapping.header), rows, stage: true, filename }),
         cache: "no-store",
       });
       if (!response.ok) throw new Error("Import review failed");
-      const result: { rows: ReviewRow[]; batchId?: string } = await response.json();
-      setReview(result.rows);
-      setBatchId(result.batchId);
-      setSelected(result.rows.filter(({ state }) => state === "new").map(({ row }) => row));
-      setFilter("all");
+      const result: { rows: ReviewRow[]; sessions: SessionReview; batchId?: string } = await response.json();
+      setReview(result);
+      setReviewCount((count) => count + 1);
     } catch {
       setError(messages.reviewError);
     } finally {
@@ -183,26 +182,10 @@ export function CsvMapping({ eventId, projectUrl, headers }: {
     }
   }
 
-  async function commitRows(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!batchId || !selected.length || committing) return;
-    const selectedReview = review.filter(({ row }) => selected.includes(row));
-    if (!window.confirm(messages.importConfirm(selected.length, selectedReview.some(({ state }) => state === "duplicate"),
-      selectedReview.some(({ sessions }) => sessions.length > 0)))) return;
-    setCommitting(true);
-    setError("");
-    setNotice("");
-    try {
-      const count = await eventRequest<number>(projectUrl, headers, "rpc/import_commit",
-        { p_batch_id: batchId, p_rows: selected });
-      clearReview();
-      setNotice(messages.imported(count));
-    } catch (failure) {
-      setError(failure instanceof Error && failure.message === "23505" ? messages.rollConflict
-        : failure instanceof Error && failure.message === "PT409" ? messages.reviewAgain : messages.importError);
-    } finally {
-      setCommitting(false);
-    }
+  function committed({ added, updated }: CommitResult) {
+    clearReview();
+    setNotice(messages.imported(added, updated));
+    setHistoryVersion((version) => version + 1);
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -229,7 +212,7 @@ export function CsvMapping({ eventId, projectUrl, headers }: {
     <section className="csv-mapping" aria-labelledby="csv-heading">
       <h4 id="csv-heading">{messages.title}</h4>
       <label className="invite__form">{messages.file}
-        <input type="file" accept=".csv,text/csv" onChange={readFile} disabled={!settings || busy || reviewing || committing} />
+        <input type="file" accept=".csv,text/csv" onChange={readFile} disabled={!settings || busy || reviewing} />
       </label>
       {!!columns.length && (
         <form className="invite__form csv-mapping__form" onSubmit={save}>
@@ -241,24 +224,24 @@ export function CsvMapping({ eventId, projectUrl, headers }: {
               <div className="csv-mapping__controls">
                 <label htmlFor={`map-${index}`}>{messages.useAs}</label>
                 <div className="event-select">
-                  <select id={`map-${index}`} value={mapping.field} disabled={busy || reviewing || committing} onChange={(event) => selectField(index, event.target.value as Field)}>
+                  <select id={`map-${index}`} value={mapping.field} disabled={busy || reviewing} onChange={(event) => selectField(index, event.target.value as Field)}>
                     {Object.entries(messages.fields).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                   </select>
                 </div>
                 {mapping.field === "extra" && (
                   <>
                     <label>{messages.extraLabel}<input value={mapping.label ?? ""} maxLength={80}
-                      onChange={(event) => patch(index, { label: event.target.value })} disabled={busy || reviewing || committing} /></label>
+                      onChange={(event) => patch(index, { label: event.target.value })} disabled={busy || reviewing} /></label>
                     <label className="roster-option"><input type="checkbox" checked={mapping.showOnScan}
-                      onChange={(event) => patch(index, { showOnScan: event.target.checked })} disabled={busy || reviewing || committing} />{messages.extraScan}</label>
+                      onChange={(event) => patch(index, { showOnScan: event.target.checked })} disabled={busy || reviewing} />{messages.extraScan}</label>
                     <label className="roster-option"><input type="checkbox" checked={mapping.includeInExports}
-                      onChange={(event) => patch(index, { includeInExports: event.target.checked })} disabled={busy || reviewing || committing} />{messages.extraExport}</label>
+                      onChange={(event) => patch(index, { includeInExports: event.target.checked })} disabled={busy || reviewing} />{messages.extraExport}</label>
                   </>
                 )}
                 {mapping.field === "sessions" && <label className="roster-option"><input type="checkbox" checked={mapping.splitSessions}
-                  onChange={(event) => patch(index, { splitSessions: event.target.checked })} disabled={busy || reviewing || committing} />{messages.split}</label>}
+                  onChange={(event) => patch(index, { splitSessions: event.target.checked })} disabled={busy || reviewing} />{messages.split}</label>}
                 {mapping.field === "registered_at" && <label>{messages.dateFormat}<select value={mapping.dateFormat}
-                  onChange={(event) => patch(index, { dateFormat: event.target.value as DateFormat })} disabled={busy || reviewing || committing}>
+                  onChange={(event) => patch(index, { dateFormat: event.target.value as DateFormat })} disabled={busy || reviewing}>
                   {Object.entries(messages.dateFormats).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                 </select></label>}
               </div>
@@ -267,56 +250,20 @@ export function CsvMapping({ eventId, projectUrl, headers }: {
           {!!missing.length && <p>{messages.missing(missing.map((field) => messages.fields[field]).join(", "))}</p>}
           {invalidExtras && <p>{messages.extrasInvalid}</p>}
           <div className="mfa__actions">
-            <button disabled={busy || reviewing || committing || !!missing.length || invalidExtras}>{busy ? messages.saving : messages.save}</button>
-            <button type="button" className="mfa__secondary" disabled={!mappingSaved || busy || reviewing || committing}
+            <button disabled={busy || reviewing || !!missing.length || invalidExtras}>{busy ? messages.saving : messages.save}</button>
+            <button type="button" className="mfa__secondary" disabled={!mappingSaved || busy || reviewing}
               onClick={() => void reviewRows()}>{reviewing ? messages.reviewing : messages.review}</button>
           </div>
         </form>
       )}
       {error && <p role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}
-      {!!review.length && (
-        <section className="csv-mapping__review" aria-labelledby="csv-review-heading">
-          <h4 id="csv-review-heading">{messages.review}</h4>
-          <p>{messages.reviewNote}</p>
-          <div className="invite__form mfa__actions" aria-label={messages.status}>
-            <button type="button" aria-pressed={filter === "all"} onClick={() => setFilter("all")}>
-              {messages.all} ({review.length})
-            </button>
-            {Object.entries(messages.states).map(([state, label]) => (
-              <button key={state} type="button" className="mfa__secondary" aria-pressed={filter === state}
-                onClick={() => setFilter(state as ReviewRow["state"])}>
-                {label} ({review.filter((row) => row.state === state).length})
-              </button>
-            ))}
-          </div>
-          <form className="invite__form" onSubmit={commitRows}>
-          <div className="csv-mapping__table">
-            <table>
-              <thead><tr>{batchId && <th scope="col">{messages.include}</th>}<th>{messages.row}</th><th>{messages.fields.name}</th><th>{messages.fields.email}</th>
-                <th>{messages.status}</th><th>{messages.issues}</th></tr></thead>
-              <tbody>
-                {review.filter((row) => filter === "all" || row.state === filter).map((row) => (
-                  <tr key={row.row}>{batchId && <td>{(row.state === "new" || row.state === "duplicate") && (
-                    <input type="checkbox" aria-label={messages.includeRow(row.row)} checked={selected.includes(row.row)}
-                      disabled={committing} onChange={(event) => {
-                        const checked = event.target.checked;
-                        setSelected((current) => checked ? [...current, row.row] : current.filter((number) => number !== row.row));
-                      }} />
-                  )}</td>}<td>{row.row}</td><td>{row.values.name}</td><td>{row.values.email}</td>
-                    <td>{messages.states[row.state]}</td>
-                    <td>{row.issues.map((issue) => messages.reasons[issue as keyof typeof messages.reasons]).filter(Boolean).join(" ")}</td></tr>
-                ))}
-              </tbody>
-            </table>
-            {!review.some((row) => filter === "all" || row.state === filter) && <p>{messages.noRows}</p>}
-          </div>
-          {batchId && <div className="mfa__actions">
-            <button disabled={!selected.length || committing}>{committing ? messages.importing : messages.importRows(selected.length)}</button>
-          </div>}
-          </form>
-        </section>
+      {review && (
+        <ImportReview key={reviewCount} projectUrl={projectUrl} headers={headers} batchId={review.batchId}
+          rows={review.rows} sessions={review.sessions} onCommitted={committed} />
       )}
+      <ImportHistory eventId={eventId} projectUrl={projectUrl} headers={headers} refresh={historyVersion}
+        onUndone={clearReview} />
     </section>
   );
 }
