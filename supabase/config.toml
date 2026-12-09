@@ -2,3 +2,7 @@ project_id = "hncc-event-manager"
 
 [functions.ses-events]
 verify_jwt = false
+
+# Auth is done inside the function: X-Cron-Secret (pg_cron) or an admin JWT checked via can_access_admin.
+[functions.email-worker]
+verify_jwt = false

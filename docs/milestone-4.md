@@ -92,6 +92,10 @@ Subscription confirmations are followed only to SNS URLs. Bounce, Complaint and 
 
 ## Scheduled worker
 
+`email-worker` is deployed with `verify_jwt = false`: the pg_cron call has no user JWT, so the gateway
+would reject it. The function authenticates every call itself (cron secret, or an admin JWT checked
+with `can_access_admin`).
+
 Migration `20261209160000` schedules `private.kick_email_worker()` every minute with pg_cron. It calls
 the worker (pg_net, `X-Cron-Secret`) only when an email is due. It needs two Vault secrets:
 `email_worker_url` (`https://<ref>.supabase.co/functions/v1/email-worker`) and `cron_secret` (same
