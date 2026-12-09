@@ -55,6 +55,12 @@ export function ProfileAttendance({ participantId, approved, editable, timezone,
   return (
     <section className="participant-profile__attendance" aria-labelledby="attendance-heading">
       <h4 id="attendance-heading">{messages.title}</h4>
+      {!!days.length && (() => {
+        // Plan §6.4: days attended out of days opened so far, and out of all days; both shown.
+        const attended = days.filter((day) => day.records.some((record) => !record.voided_at)).length;
+        const elapsed = days.filter((day) => day.started).length;
+        return <p className="participant-profile__totals">{messages.totals(attended, elapsed, days.length)}</p>;
+      })()}
       {!days.length ? <p>{messages.none}</p> : (
         <ul className="participant-profile__days">
           {days.map((day) => {
