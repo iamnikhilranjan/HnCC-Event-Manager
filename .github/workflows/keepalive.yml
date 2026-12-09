@@ -1,0 +1,21 @@
+# Free-plan projects pause after a week without activity (plan §16). One trivial query every 2 days.
+# Uses the same SUPABASE_DB_URL secret as the backup job; does nothing until it is set.
+name: Keep-alive
+on:
+  schedule:
+    - cron: "0 6 */2 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$DB_URL" ]; then echo "::warning::SUPABASE_DB_URL not set; skipping"; exit 0; fi
+          psql "$DB_URL" -XqtA -c "select 1" >/dev/null && echo "Database answered."

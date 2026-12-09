@@ -15,6 +15,7 @@ import { Reports } from "./Reports";
 import { AllEvents, type EventRow } from "./AllEvents";
 import { Users } from "./Users";
 import { AuditLog } from "./AuditLog";
+import { SystemHealth } from "./SystemHealth";
 import { eventRequest } from "./eventApi";
 
 type Event = {
@@ -37,10 +38,14 @@ function urlSection(): Section {
 }
 
 /** Screens not tied to an event (CR-01 §3): All events, Users, Audit log. */
-type Page = "events" | "users" | "audit";
+type Page = "events" | "users" | "audit" | "health";
 function urlPage(): Page | undefined {
   if (typeof window === "undefined") return undefined;
-  return /^\/(events|users|audit)\/?$/.exec(window.location.pathname)?.[1] as Page | undefined;
+  return /^\/(events|users|audit|health)\/?$/.exec(window.location.pathname)?.[1] as Page | undefined;
+}
+
+function pageTitle(page: Page) {
+  return { events: copy.nav.allEvents, users: copy.nav.users, audit: copy.nav.audit, health: copy.nav.health }[page];
 }
 
 function eventUrl(event: Event, section: Section = "dashboard") {
@@ -221,17 +226,17 @@ export function EventVolunteers({ projectUrl, headers, admin }: {
     <section className="event-roster">
       {admin && (
         <nav className="global-nav" aria-label={copy.nav.allEvents}>
-          {(["events", "users", "audit"] as const).map((id) => (
+          {(["events", "users", "audit", "health"] as const).map((id) => (
             <a key={id} href={`/${id}`} aria-current={page === id ? "page" : undefined}
               onClick={(event) => { event.preventDefault(); choosePage(id); }}>
-              {id === "events" ? copy.nav.allEvents : id === "users" ? copy.nav.users : copy.nav.audit}
+              {pageTitle(id)}
             </a>
           ))}
         </nav>
       )}
       {admin && page && (
         <>
-          <h3>{page === "events" ? copy.nav.allEvents : page === "users" ? copy.nav.users : copy.nav.audit}</h3>
+          <h3>{pageTitle(page)}</h3>
           {currentEvent && (
             <div className="invite__form"><button type="button" className="mfa__secondary"
               onClick={() => chooseEvent(currentEvent, section)}>{copy.nav.backToEvent}: {currentEvent.name}</button></div>
@@ -240,6 +245,7 @@ export function EventVolunteers({ projectUrl, headers, admin }: {
             onOpen={(row) => void openFromList(row)} onChanged={() => { void reloadEvents(); void refreshRoster(); }} />}
           {page === "users" && <Users projectUrl={projectUrl} headers={headers} />}
           {page === "audit" && <AuditLog projectUrl={projectUrl} headers={headers} />}
+          {page === "health" && <SystemHealth projectUrl={projectUrl} headers={headers} />}
         </>
       )}
       {!page && <h3>{admin ? (currentEvent?.name ?? messages.chooseEvent) : messages.myEvents}</h3>}

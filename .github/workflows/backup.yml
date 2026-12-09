@@ -1,0 +1,75 @@
+# Nightly encrypted data backup (plan §16): pg_dump -> age -> S3 (30-day lifecycle on the bucket).
+# Needs:
+#   secret   SUPABASE_DB_URL   session pooler URL with the DB password (set by a human)
+#   variable AGE_RECIPIENT     age public key; the private key stays offline with a person
+#   variable BACKUP_BUCKET, BACKUP_ROLE_ARN, AWS_REGION
+#   variable BACKUP_EVERY_2H   "true" during event week (plan §16) turns on the 2-hourly run
+name: Backup
+on:
+  schedule:
+    - cron: "30 20 * * *"      # 02:00 IST nightly
+    - cron: "15 */2 * * *"     # every 2 h, only runs when BACKUP_EVERY_2H is "true"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write              # OIDC to assume the write-only AWS role; no stored AWS keys
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    if: github.event_name != 'schedule' || github.event.schedule == '30 20 * * *' || vars.BACKUP_EVERY_2H == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - name: Check configuration
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          AGE_RECIPIENT: ${{ vars.AGE_RECIPIENT }}
+          BACKUP_BUCKET: ${{ vars.BACKUP_BUCKET }}
+          BACKUP_ROLE_ARN: ${{ vars.BACKUP_ROLE_ARN }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+        run: |
+          missing=""
+          [ -n "$DB_URL" ] || missing="$missing SUPABASE_DB_URL(secret)"
+          for name in AGE_RECIPIENT BACKUP_BUCKET BACKUP_ROLE_ARN AWS_REGION; do
+            [ -n "${!name:-}" ] || missing="$missing $name(variable)"
+          done
+          if [ -n "$missing" ]; then echo "::error::Backup not configured, missing:$missing"; exit 1; fi
+        shell: bash
+      - name: Install pg_dump 17 and age
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq postgresql-common age
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -yq postgresql-client-17
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.BACKUP_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Dump, encrypt, upload
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          AGE_RECIPIENT: ${{ vars.AGE_RECIPIENT }}
+          BUCKET: ${{ vars.BACKUP_BUCKET }}
+          LABEL: ${{ vars.BACKUP_LABEL || 'staging' }}
+        run: |
+          set -euo pipefail
+          file="$(scripts/backup/dump.sh "$LABEL" "$RUNNER_TEMP/backup")"
+          key="$LABEL/$(basename "$file")"
+          aws s3 cp "$file" "s3://$BUCKET/$key" --only-show-errors
+          size="$(stat -c %s "$file")"
+          psql "$DB_URL" -XqtA -v ON_ERROR_STOP=1 -v key="$key" -v size="$size" \
+            -c "insert into private.backup_runs (ok, object_key, size_bytes) values (true, :'key', :size)"
+          echo "Uploaded $key ($size bytes)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Record failure
+        if: failure()
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          [ -n "$DB_URL" ] && psql "$DB_URL" -XqtA -c "insert into private.backup_runs (ok, note) values (false, 'GitHub run ${{ github.run_id }}')" || true
