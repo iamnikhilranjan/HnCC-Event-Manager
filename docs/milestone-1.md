@@ -27,3 +27,17 @@ overlaps, authorization, and audited writes.
 
 Staff invitations from the app, participant import, and the remaining event
 schema are pending.
+
+## CR-01 event setup
+
+Verified admins can create a draft from dates and a daily window, choose the
+duplicate detection field, and configure the certificate threshold. Drafts
+include per-event email template defaults. The picker keeps the selected
+event in `/e/<slug>/settings`; archived events are hidden from it. Opening,
+closing, reopening with a reason, and archiving are audited. Event staff
+assignments survive the schema migration, and archived assignments and
+attendance windows are read-only.
+
+The existing Code Camp draft still needs confirmed dates. Editing the dates
+of an existing draft and adding volunteers by invitation remain open M1 work.
+CSV mapping belongs to M2. Individual and bulk QR sending belong to M4.
