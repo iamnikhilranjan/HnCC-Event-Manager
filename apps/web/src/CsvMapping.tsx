@@ -1,5 +1,6 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import Papa from "papaparse";
+import type { ReviewRow } from "../../../packages/shared/importReview";
 import { copy } from "./copy";
 import { eventRequest } from "./eventApi";
 
@@ -47,6 +48,10 @@ export function CsvMapping({ eventId, projectUrl, headers }: {
 }) {
   const [settings, setSettings] = useState<EventMapping>();
   const [columns, setColumns] = useState<Column[]>([]);
+  const [rows, setRows] = useState<string[][]>([]);
+  const [review, setReview] = useState<ReviewRow[]>([]);
+  const [filter, setFilter] = useState<ReviewRow["state"] | "all">("all");
+  const [reviewing, setReviewing] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -66,6 +71,8 @@ export function CsvMapping({ eventId, projectUrl, headers }: {
     const file = event.target.files?.[0];
     if (!file || !settings) return;
     setColumns([]);
+    setRows([]);
+    setReview([]);
     setError("");
     setNotice("");
     if (file.size > 5 * 1024 * 1024) {
@@ -87,6 +94,7 @@ export function CsvMapping({ eventId, projectUrl, headers }: {
           return;
         }
 
+        setRows(data);
         const previous = new Map(settings.mapping?.map((entry) => [entry.header, entry]));
         const used = new Set(headings.map((header) => previous.get(header)?.field).filter(Boolean));
         setColumns(headings.map((header, index) => {
@@ -111,12 +119,14 @@ export function CsvMapping({ eventId, projectUrl, headers }: {
 
   function patch(index: number, values: Partial<Mapping>) {
     setNotice("");
+    setReview([]);
     setColumns((current) => current.map((column, position) => position === index
       ? { ...column, mapping: { ...column.mapping, ...values }, source: undefined } : column));
   }
 
   function selectField(index: number, field: Field) {
     setNotice("");
+    setReview([]);
     setColumns((current) => current.map((column, position) => {
       if (position === index) return { ...column, mapping: mappingFor(column.mapping.header, field), source: undefined };
       if (field !== "ignore" && field !== "extra" && column.mapping.field === field) {
@@ -130,6 +140,37 @@ export function CsvMapping({ eventId, projectUrl, headers }: {
   const missing = required.filter((field) => !columns.some(({ mapping }) => mapping.field === field));
   const keys = columns.filter(({ mapping }) => mapping.field === "extra").map(({ mapping }) => keyFor(mapping.label ?? ""));
   const invalidExtras = keys.some((key) => !key) || new Set(keys).size !== keys.length;
+
+  const mappingSaved = columns.length > 0 && columns.every((column) => column.source === "saved")
+    && settings?.mapping?.length === columns.length
+    && columns.every((column, index) => column.mapping.header === settings.mapping?.[index].header);
+
+  async function reviewRows() {
+    if (!mappingSaved || busy || reviewing) return;
+    setError("");
+    setNotice("");
+    setReview([]);
+    if (!rows.length || rows.length > 2_000) {
+      setError(messages.reviewLimit);
+      return;
+    }
+    setReviewing(true);
+    try {
+      const response = await fetch(new URL("/functions/v1/import-validate", projectUrl), {
+        method: "POST", headers,
+        body: JSON.stringify({ eventId, headings: columns.map(({ mapping }) => mapping.header), rows }),
+        cache: "no-store",
+      });
+      if (!response.ok) throw new Error("Import review failed");
+      const result: { rows: ReviewRow[] } = await response.json();
+      setReview(result.rows);
+      setFilter("all");
+    } catch {
+      setError(messages.reviewError);
+    } finally {
+      setReviewing(false);
+    }
+  }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -155,7 +196,7 @@ export function CsvMapping({ eventId, projectUrl, headers }: {
     <section className="csv-mapping" aria-labelledby="csv-heading">
       <h4 id="csv-heading">{messages.title}</h4>
       <label className="invite__form">{messages.file}
-        <input type="file" accept=".csv,text/csv" onChange={readFile} disabled={!settings || busy} />
+        <input type="file" accept=".csv,text/csv" onChange={readFile} disabled={!settings || busy || reviewing} />
       </label>
       {!!columns.length && (
         <form className="invite__form csv-mapping__form" onSubmit={save}>
@@ -167,24 +208,24 @@ export function CsvMapping({ eventId, projectUrl, headers }: {
               <div className="csv-mapping__controls">
                 <label htmlFor={`map-${index}`}>{messages.useAs}</label>
                 <div className="event-select">
-                  <select id={`map-${index}`} value={mapping.field} disabled={busy} onChange={(event) => selectField(index, event.target.value as Field)}>
+                  <select id={`map-${index}`} value={mapping.field} disabled={busy || reviewing} onChange={(event) => selectField(index, event.target.value as Field)}>
                     {Object.entries(messages.fields).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                   </select>
                 </div>
                 {mapping.field === "extra" && (
                   <>
                     <label>{messages.extraLabel}<input value={mapping.label ?? ""} maxLength={80}
-                      onChange={(event) => patch(index, { label: event.target.value })} disabled={busy} /></label>
+                      onChange={(event) => patch(index, { label: event.target.value })} disabled={busy || reviewing} /></label>
                     <label className="roster-option"><input type="checkbox" checked={mapping.showOnScan}
-                      onChange={(event) => patch(index, { showOnScan: event.target.checked })} disabled={busy} />{messages.extraScan}</label>
+                      onChange={(event) => patch(index, { showOnScan: event.target.checked })} disabled={busy || reviewing} />{messages.extraScan}</label>
                     <label className="roster-option"><input type="checkbox" checked={mapping.includeInExports}
-                      onChange={(event) => patch(index, { includeInExports: event.target.checked })} disabled={busy} />{messages.extraExport}</label>
+                      onChange={(event) => patch(index, { includeInExports: event.target.checked })} disabled={busy || reviewing} />{messages.extraExport}</label>
                   </>
                 )}
                 {mapping.field === "sessions" && <label className="roster-option"><input type="checkbox" checked={mapping.splitSessions}
-                  onChange={(event) => patch(index, { splitSessions: event.target.checked })} disabled={busy} />{messages.split}</label>}
+                  onChange={(event) => patch(index, { splitSessions: event.target.checked })} disabled={busy || reviewing} />{messages.split}</label>}
                 {mapping.field === "registered_at" && <label>{messages.dateFormat}<select value={mapping.dateFormat}
-                  onChange={(event) => patch(index, { dateFormat: event.target.value as DateFormat })} disabled={busy}>
+                  onChange={(event) => patch(index, { dateFormat: event.target.value as DateFormat })} disabled={busy || reviewing}>
                   {Object.entries(messages.dateFormats).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                 </select></label>}
               </div>
@@ -192,11 +233,46 @@ export function CsvMapping({ eventId, projectUrl, headers }: {
           ))}
           {!!missing.length && <p>{messages.missing(missing.map((field) => messages.fields[field]).join(", "))}</p>}
           {invalidExtras && <p>{messages.extrasInvalid}</p>}
-          <button disabled={busy || !!missing.length || invalidExtras}>{busy ? messages.saving : messages.save}</button>
+          <div className="mfa__actions">
+            <button disabled={busy || reviewing || !!missing.length || invalidExtras}>{busy ? messages.saving : messages.save}</button>
+            <button type="button" className="mfa__secondary" disabled={!mappingSaved || busy || reviewing}
+              onClick={() => void reviewRows()}>{reviewing ? messages.reviewing : messages.review}</button>
+          </div>
         </form>
       )}
       {error && <p role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}
+      {!!review.length && (
+        <section className="csv-mapping__review" aria-labelledby="csv-review-heading">
+          <h4 id="csv-review-heading">{messages.review}</h4>
+          <p>{messages.reviewNote}</p>
+          <div className="invite__form mfa__actions" aria-label={messages.status}>
+            <button type="button" aria-pressed={filter === "all"} onClick={() => setFilter("all")}>
+              {messages.all} ({review.length})
+            </button>
+            {Object.entries(messages.states).map(([state, label]) => (
+              <button key={state} type="button" className="mfa__secondary" aria-pressed={filter === state}
+                onClick={() => setFilter(state as ReviewRow["state"])}>
+                {label} ({review.filter((row) => row.state === state).length})
+              </button>
+            ))}
+          </div>
+          <div className="csv-mapping__table">
+            <table>
+              <thead><tr><th>{messages.row}</th><th>{messages.fields.name}</th><th>{messages.fields.email}</th>
+                <th>{messages.status}</th><th>{messages.issues}</th></tr></thead>
+              <tbody>
+                {review.filter((row) => filter === "all" || row.state === filter).map((row) => (
+                  <tr key={row.row}><td>{row.row}</td><td>{row.values.name}</td><td>{row.values.email}</td>
+                    <td>{messages.states[row.state]}</td>
+                    <td>{row.issues.map((issue) => messages.reasons[issue as keyof typeof messages.reasons]).filter(Boolean).join(" ")}</td></tr>
+                ))}
+              </tbody>
+            </table>
+            {!review.some((row) => filter === "all" || row.state === filter) && <p>{messages.noRows}</p>}
+          </div>
+        </section>
+      )}
     </section>
   );
 }

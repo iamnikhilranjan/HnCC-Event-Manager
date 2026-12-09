@@ -361,3 +361,34 @@ body {
     gap: 0.5rem;
   }
 }
+
+.csv-mapping__review {
+  margin-block-start: 2rem;
+}
+
+.csv-mapping__review .mfa__actions {
+  max-inline-size: none;
+}
+
+.csv-mapping__review button[aria-pressed="true"] {
+  border-color: var(--cyan);
+}
+
+.csv-mapping__table {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  margin-block-start: 1rem;
+}
+
+.csv-mapping__table table {
+  inline-size: 100%;
+  text-align: start;
+  border-collapse: collapse;
+}
+
+.csv-mapping__table :is(th, td) {
+  text-align: start;
+  padding: 0.75rem;
+  border-block-end: 1px solid var(--line-soft);
+  overflow-wrap: anywhere;
+}
