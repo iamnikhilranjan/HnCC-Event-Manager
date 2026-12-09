@@ -170,3 +170,30 @@ shred -u /private/dir/state.json
 
 Result on staging, 2026-12-10: scan p95 387 ms (target < 800 ms), dashboard p95 351 ms, 0 errors,
 440 scans → 400 check-ins and 40 "already checked in", 0 duplicates.
+
+## 12. Email fallback: Gmail while SES is not approved
+
+The email worker can send through Gmail (SMTP over TLS, port 465) instead of Amazon SES. The
+email is the same pass email; only the sender changes to `hnccbits@gmail.com`. Limits: about
+500 emails a day. Bounces arrive as emails in the Gmail inbox, not in the app, so check the
+inbox after a send.
+
+One-time setup (the app password never goes in the repo or in chat):
+1. On hnccbits@gmail.com: turn on 2-Step Verification, then Google Account → Security →
+   App passwords → create one for "HnCC Event Manager".
+2. Store it as a function secret:
+   ```sh
+   read -rs P && npx supabase secrets set --project-ref <ref> SMTP_PASSWORD="$P"; unset P
+   npx supabase secrets set --project-ref <ref> SMTP_USER=hnccbits@gmail.com
+   ```
+
+Switch to Gmail: `npx supabase secrets set --project-ref <ref> EMAIL_TRANSPORT=smtps SES_RATE=0.5`.
+Also set `app_config.email.sandbox` to `false`, so the Send QR page stops warning about SES.
+Then send from **Send QR** as usual.
+
+Switch back to SES once production access is granted:
+`npx supabase secrets set --project-ref <ref> EMAIL_TRANSPORT=ses SES_RATE=1`.
+
+If Gmail refuses because of its daily limit or a temporary block, the jobs go back to the queue
+and are retried later. A wrong app password marks the job failed and pauses the batch. Fix the
+secret, then use **Send QR → Retry failed emails**.

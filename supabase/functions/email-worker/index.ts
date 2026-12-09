@@ -19,8 +19,15 @@ const region = env("SES_REGION");
 const configSet = env("SES_CONFIG_SET");
 const batchSize = Math.min(Number(env("EMAIL_BATCH") ?? 10) || 10, 50);
 const perSecond = Math.max(Number(env("SES_RATE") ?? 1) || 1, 0.2);
-// Local development only: "smtp" sends to Mailpit (SMTP_HOST/SMTP_PORT) instead of SES.
-const transport = env("EMAIL_TRANSPORT") === "smtp" ? "smtp" : "ses";
+// EMAIL_TRANSPORT: "ses" (default); "smtps" = SMTP over TLS with login, the fallback while SES
+// production access is pending (Gmail: smtp.gmail.com:465, SMTP_USER + an app password in
+// SMTP_PASSWORD); "smtp" = plain SMTP for a local Mailpit container only.
+const transportSetting = env("EMAIL_TRANSPORT");
+const transport = transportSetting === "smtps" ? "smtps" : transportSetting === "smtp" ? "smtp" : "ses";
+const smtpUser = env("SMTP_USER");
+const smtpPassword = env("SMTP_PASSWORD");
+// Gmail rewrites any other From to the signed-in account, so the sender is that account.
+const sender = transport === "ses" ? from : env("SMTP_FROM") ?? smtpUser ?? from;
 const allowedOrigins = new Set(["https://events.hnccbits.com", "https://hncc-event-manager-staging.vercel.app",
   ...(env("ALLOWED_ORIGINS")?.split(",").map((origin) => origin.trim()).filter(Boolean) ?? [])]);
 
@@ -72,7 +79,7 @@ async function render(job: Job) {
   const qr = QRCode.create(passLink, { errorCorrectionLevel: "Q" });
   const qrPng = await qrMatrixPng(qr.modules.data, qr.modules.size, 600);
   return buildPassMessage({
-    from: { name: job.event.sender_name ?? "Hackathon and Coding Club", email: from! },
+    from: { name: job.event.sender_name ?? "Hackathon and Coding Club", email: sender! },
     replyTo: job.event.reply_to, to: job.to,
     subject: renderTemplate(template.subject, data), body: renderTemplate(template.body, data),
     code: formatPassCode(job.token), passLink, qrPng,
@@ -112,32 +119,62 @@ async function sendSes(to: string, raw: string): Promise<Outcome> {
   return { outcome: "failed", error };
 }
 
-// Plain SMTP without TLS or auth, for a local Mailpit container only.
+class SmtpError extends Error {
+  constructor(readonly stage: string, readonly code: string, message: string) { super(message); }
+}
+
+// SMTP: implicit TLS + AUTH PLAIN for "smtps" (Gmail), plain and optional auth for local Mailpit.
 async function sendSmtp(to: string, raw: string): Promise<Outcome> {
-  const connection = await Deno.connect({ hostname: env("SMTP_HOST") ?? "localhost", port: Number(env("SMTP_PORT") ?? 1025) });
+  const secure = transport === "smtps";
+  const hostname = env("SMTP_HOST") ?? (secure ? "smtp.gmail.com" : "localhost");
+  const port = Number(env("SMTP_PORT") ?? (secure ? 465 : 1025));
+  let connection: Deno.Conn;
+  try {
+    connection = secure ? await Deno.connectTls({ hostname, port }) : await Deno.connect({ hostname, port });
+  } catch (error) {
+    return { outcome: "retry", error: `SMTP connect: ${error instanceof Error ? error.message : "failed"}`, stop: true };
+  }
   const encoder = new TextEncoder(), decoder = new TextDecoder();
   const buffer = new Uint8Array(4096);
-  const expect = async (code: string) => {
+  const readReply = async () => {
     let reply = "";
-    while (!/^\d{3} [^\r\n]*\r\n$/m.test(reply.split("\r\n").slice(-2).join("\r\n"))) {
+    while (!/(^|\r\n)\d{3} [^\r\n]*\r\n$/.test(reply)) {
       const read = await connection.read(buffer);
-      if (read === null) throw new Error("SMTP connection closed");
+      if (read === null) throw new SmtpError("connection", "000", "SMTP connection closed");
       reply += decoder.decode(buffer.subarray(0, read));
     }
-    if (!reply.split("\r\n").filter(Boolean).at(-1)!.startsWith(code)) throw new Error(`SMTP: ${reply.trim()}`);
+    return reply.trim().split("\r\n").at(-1)!;
   };
-  const say = async (line: string, code: string) => { await connection.write(encoder.encode(`${line}\r\n`)); await expect(code); };
+  const step = async (stage: string, line: string | null, expected: string) => {
+    if (line !== null) await connection.write(encoder.encode(`${line}\r\n`));
+    const last = await readReply();
+    if (!last.startsWith(expected)) throw new SmtpError(stage, last.slice(0, 3), `SMTP ${stage}: ${last}`);
+    return last;
+  };
   try {
-    await expect("220");
-    await say("HELO hncc-worker", "250");
-    await say(`MAIL FROM:<${from}>`, "250");
-    await say(`RCPT TO:<${to}>`, "250");
-    await say("DATA", "354");
-    await say(`${raw.replace(/\r\n\./g, "\r\n..")}\r\n.`, "250");
-    await say("QUIT", "221");
-    return { outcome: "sent", messageId: `local-${crypto.randomUUID()}` };
+    await step("greeting", null, "220");
+    await step("ehlo", "EHLO hncc-worker", "250");
+    if (smtpUser && smtpPassword) {
+      await step("auth", `AUTH PLAIN ${base64(encoder.encode(`\0${smtpUser}\0${smtpPassword}`))}`, "235");
+    }
+    await step("mail", `MAIL FROM:<${sender}>`, "250");
+    await step("rcpt", `RCPT TO:<${to}>`, "250");
+    await step("data", "DATA", "354");
+    await step("message", `${raw.replace(/\r\n\./g, "\r\n..")}\r\n.`, "250");
+    await step("quit", "QUIT", "221").catch(() => undefined);
+    return { outcome: "sent", messageId: `smtp-${crypto.randomUUID()}` };
   } catch (error) {
-    return { outcome: "retry", error: error instanceof Error ? error.message : "SMTP error" };
+    if (!(error instanceof SmtpError)) {
+      return { outcome: "retry", error: error instanceof Error ? error.message : "SMTP error", stop: true };
+    }
+    // Sending limit reached (Gmail: 5.4.5 daily limit) or a temporary problem: retry later, pause the batch.
+    if (/5\.4\.5|limit|quota/i.test(error.message) || error.code.startsWith("4") || error.stage === "connection") {
+      return { outcome: "retry", error: error.message, stop: true };
+    }
+    // Wrong user or app password, or the account is blocked: nothing will work until a person fixes it.
+    if (error.stage === "auth" || /5\.7\.\d/.test(error.message)) return { outcome: "failed", error: error.message, stop: true };
+    if (error.stage === "rcpt") return { outcome: "rejected", error: error.message };
+    return { outcome: "failed", error: error.message };
   } finally {
     connection.close();
   }
@@ -166,7 +203,9 @@ Deno.serve(async (request) => {
     const allowed = await rpc<boolean>("can_access_admin", {}, authorization, publicKey).catch(() => false);
     if (allowed !== true) return reply(403, {});
   }
-  if (!from || (transport === "ses" && !ses)) return reply(503, { error: "email_not_configured" });
+  if (!sender || (transport === "ses" && !ses) || (transport === "smtps" && !(smtpUser && smtpPassword))) {
+    return reply(503, { error: "email_not_configured" });
+  }
 
   const jobs = await rpc<Job[]>("email_claim_jobs", { p_limit: batchSize });
   const counts = { claimed: jobs.length, sent: 0, retry: 0, failed: 0 };
@@ -175,12 +214,12 @@ Deno.serve(async (request) => {
   for (const [index, job] of jobs.entries()) {
     let result: Outcome;
     if (stopped) {
-      result = { outcome: "retry", error: "Paused after an SES error earlier in this batch" };
+      result = { outcome: "retry", error: "Paused after a sending error earlier in this batch" };
     } else {
       const started = Date.now();
       try {
         const raw = await render(job);
-        result = transport === "smtp" ? await sendSmtp(job.to, raw) : await sendSes(job.to, raw);
+        result = transport === "ses" ? await sendSes(job.to, raw) : await sendSmtp(job.to, raw);
       } catch (error) {
         result = { outcome: "failed", error: error instanceof Error ? error.message : "Could not build the email" };
       }
