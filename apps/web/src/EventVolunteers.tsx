@@ -7,18 +7,20 @@ import { EventLifecycle } from "./EventLifecycle";
 import { InviteVolunteer } from "./InviteVolunteer";
 import { Participants } from "./Participants";
 import { SendQr } from "./SendQr";
+import { Scanner } from "./Scanner";
+import { DayOverrides } from "./DayOverrides";
 import { eventRequest } from "./eventApi";
 
 type Event = { id: string; name: string; slug?: string; status?: "draft" | "open" | "closed"; start_date?: string | null; end_date?: string | null };
 
 function urlEventSlug() {
-  return /^\/e\/([a-z0-9]+(?:-[a-z0-9]+)*)\/(?:settings|import|participants|send)\/?$/.exec(window.location.pathname)?.[1];
+  return /^\/e\/([a-z0-9]+(?:-[a-z0-9]+)*)\/(?:settings|import|participants|send|scan)\/?$/.exec(window.location.pathname)?.[1];
 }
 
-type Section = "settings" | "import" | "participants" | "send";
+type Section = "settings" | "import" | "participants" | "send" | "scan";
 function urlSection(): Section {
   if (typeof window === "undefined") return "settings";
-  const match = /\/(import|participants|send)\/?$/.exec(window.location.pathname);
+  const match = /\/(import|participants|send|scan)\/?$/.exec(window.location.pathname);
   return (match?.[1] as Section | undefined) ?? "settings";
 }
 
@@ -199,6 +201,11 @@ export function EventVolunteers({ projectUrl, headers, admin }: {
           <button type="button" className={section === "send" ? undefined : "mfa__secondary"}
             aria-current={section === "send" ? "page" : undefined}
             onClick={() => chooseEvent(currentEvent, "send")}>{copy.sendQr.title}</button>
+          {currentEvent.status === "open" && (
+            <button type="button" className={section === "scan" ? undefined : "mfa__secondary"}
+              aria-current={section === "scan" ? "page" : undefined}
+              onClick={() => chooseEvent(currentEvent, "scan")}>{copy.scanner.title}</button>
+          )}
           <button type="button" className={section === "import" ? undefined : "mfa__secondary"}
             aria-current={section === "import" ? "page" : undefined}
             onClick={() => chooseEvent(currentEvent, "import")}>{copy.csv.title}</button>
@@ -207,6 +214,9 @@ export function EventVolunteers({ projectUrl, headers, admin }: {
       {admin && !creating && currentEvent && section === "participants" && (
         <Participants key={eventId} eventId={eventId} eventStatus={currentEvent.status ?? "draft"}
           projectUrl={projectUrl} headers={headers} />
+      )}
+      {admin && !creating && currentEvent && section === "scan" && currentEvent.status === "open" && (
+        <Scanner key={eventId} eventId={eventId} projectUrl={projectUrl} headers={headers} />
       )}
       {admin && !creating && currentEvent && section === "send" && (
         <SendQr key={eventId} eventId={eventId} event={currentEvent} projectUrl={projectUrl} headers={headers} />
@@ -246,6 +256,10 @@ export function EventVolunteers({ projectUrl, headers, admin }: {
             canEditDates={currentEvent.status === "draft"}
             startDate={currentEvent.start_date ?? null} endDate={currentEvent.end_date ?? null}
             onDatesConfigured={() => refreshEvents(eventId)} />
+          {currentEvent.status === "open" && (
+            <DayOverrides key={`overrides:${eventId}`} eventId={eventId}
+              projectUrl={projectUrl} headers={headers} />
+          )}
           {currentEvent.status && <EventLifecycle key={`${eventId}:${currentEvent.status}`}
             status={currentEvent.status} eventId={eventId} projectUrl={projectUrl} headers={headers}
             onChanged={() => refreshEvents(eventId, true)} />}

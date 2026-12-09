@@ -747,3 +747,203 @@ nav.event-roster__form {
 .send-qr h4 {
   margin-block-start: 1.5rem;
 }
+
+/* M5: scanner and attendance */
+.scanner {
+  max-inline-size: 32rem;
+}
+
+.scanner__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.scanner__online,
+.scanner__offline {
+  padding: 0.2rem 0.6rem;
+  border: 1px solid currentcolor;
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+.scanner__online {
+  color: var(--ok);
+}
+
+.scanner__offline {
+  color: var(--error);
+}
+
+.scanner__day {
+  font-size: 1.1rem;
+}
+
+.scanner__viewport {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+  inline-size: 100%;
+  margin-block: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+
+.scanner__viewport video {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.scanner__viewport--off video,
+.scanner__viewport--denied video,
+.scanner__viewport--missing video {
+  visibility: hidden;
+}
+
+.scanner__waiting {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 75%);
+  color: var(--error);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.scanner__typed input {
+  font-family: var(--font-mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.scanner__recent {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0;
+  list-style: none;
+}
+
+.scanner__dot {
+  display: inline-block;
+  inline-size: 0.6rem;
+  block-size: 0.6rem;
+  margin-inline-end: 0.4rem;
+  border-radius: 50%;
+  background: var(--error);
+}
+
+.scanner__dot--checked_in {
+  background: var(--ok);
+}
+
+.scanner__dot--already_checked_in {
+  background: var(--warn);
+}
+
+.scanner__verdict {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 2rem 1.5rem;
+  color: #000000;
+  font-size: 1.15rem;
+  text-align: center;
+}
+
+.scanner__verdict p {
+  margin: 0;
+}
+
+.scanner__verdict--success {
+  background: var(--ok);
+}
+
+.scanner__verdict--duplicate {
+  background: var(--warn);
+}
+
+.scanner__verdict--error {
+  background: var(--error);
+}
+
+.scanner__verdict--pending {
+  background: rgb(0 0 0 / 85%);
+  color: var(--text);
+}
+
+.scanner__verdict-title {
+  font-size: clamp(2rem, 9vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.scanner__name {
+  font-size: clamp(1.6rem, 7vw, 2.5rem);
+  font-weight: 800;
+}
+
+.scanner__person {
+  margin-block: 0.75rem;
+}
+
+.scanner__verdict p,
+.scanner__verdict strong {
+  color: #000000;
+}
+
+.scanner__verdict--pending p {
+  color: var(--text);
+}
+
+.scanner__continue {
+  align-self: center;
+  margin-block-start: 1.5rem;
+}
+
+.scanner__continue button {
+  justify-self: center;
+  border-color: #000000;
+  background: #000000;
+  color: #ffffff;
+}
+
+.scanner__events {
+  display: grid;
+  gap: 0.75rem;
+  border: 0;
+  padding: 0;
+}
+
+.scanner__blocked {
+  padding: 1rem;
+  border: 1px solid var(--error);
+  border-radius: 0.5rem;
+}
+
+.participant-profile__days {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.attendance--present {
+  color: var(--ok);
+}
+
+.attendance__voided {
+  color: var(--text-faint);
+  text-decoration: line-through;
+}
+
+.participant-profile__days .participants__link {
+  margin-inline-start: 0.75rem;
+}
