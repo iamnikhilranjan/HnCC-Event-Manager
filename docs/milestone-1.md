@@ -17,6 +17,13 @@ Assignments are idempotent and record an audit entry per newly assigned person.
 `tests/sql/event_volunteers_rls.sql` exercises roster isolation, retries,
 auditing, and the second-factor requirement.
 
-The volunteer still needs mailbox verification and a password setup link.
-Admin authenticator enrollment still needs a user walkthrough. Staff invitation
-from the app and the remaining event schema are pending.
+Volunteer sign-in and Admin authenticator enrollment have been confirmed.
+Admins can configure one attendance window per event day from the event picker.
+The editor uses the event's configured timezone and saves each change to the
+audit log. The database rejects overlapping windows and rejects schedule
+access by Volunteers. Code Camp's actual dates and hours are left to the
+organizer. `tests/sql/attendance_windows_rls.sql` checks date conversion,
+overlaps, authorization, and audited writes.
+
+Staff invitations from the app, participant import, and the remaining event
+schema are pending.

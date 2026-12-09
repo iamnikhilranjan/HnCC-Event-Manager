@@ -181,3 +181,83 @@ body {
   background: transparent;
   color: var(--text);
 }
+
+.event-picker {
+  display: grid;
+  gap: 0.5rem;
+  max-inline-size: 25rem;
+}
+
+.event-select {
+  position: relative;
+  inline-size: 100%;
+}
+
+.event-select::after {
+  position: absolute;
+  inset-inline-end: 1.15rem;
+  inset-block-start: 50%;
+  inline-size: 0.52rem;
+  block-size: 0.52rem;
+  border-inline-end: 1.5px solid var(--cyan);
+  border-block-end: 1.5px solid var(--cyan);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+  content: "";
+}
+
+.event-select select {
+  appearance: none;
+  inline-size: 100%;
+  min-block-size: 3.125rem;
+  padding: 0.7rem 2.6rem 0.7rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.event-select select:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: var(--text-muted);
+}
+
+.event-select select:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+.event-roster__form {
+  margin-block-start: 1.5rem;
+}
+
+.attendance-windows {
+  max-inline-size: 32rem;
+  margin-block-start: 2rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--line);
+}
+
+.attendance-windows .invite__form {
+  max-inline-size: none;
+}
+
+.attendance-windows__times {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.75rem;
+}
+
+.attendance-windows__times label {
+  display: grid;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.attendance-windows__times input {
+  box-sizing: border-box;
+  inline-size: 100%;
+}
