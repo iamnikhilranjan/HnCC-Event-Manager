@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { copy } from "./copy";
+import { AdminMfa, type Authenticator } from "./AdminMfa";
 
 const messages = copy.staff;
 const projectUrl = import.meta.env.VITE_SUPABASE_URL;
@@ -8,6 +9,8 @@ const publishableKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 type StaffSession = {
   accessToken: string;
   role: "admin" | "volunteer";
+  authenticators: Authenticator[];
+  verified?: boolean;
 };
 
 function authHeaders(accessToken?: string) {
@@ -55,7 +58,7 @@ export function StaffSignIn() {
       }
       if (!credentials.ok) throw new Error("Authentication failed");
 
-      const auth: { access_token?: string } = await credentials.json();
+      const auth: { access_token?: string; user?: { factors?: Authenticator[] } } = await credentials.json();
       if (!auth.access_token) throw new Error("Missing access token");
       accessToken = auth.access_token;
       const profile = await fetch(new URL("/rest/v1/profiles?select=role", projectUrl), {
@@ -71,7 +74,7 @@ export function StaffSignIn() {
         return;
       }
       form.reset();
-      setSession({ accessToken, role });
+      setSession({ accessToken, role, authenticators: auth.user?.factors ?? [] });
     } catch {
       if (accessToken) await revokeSession(accessToken);
       setError(messages.unavailable);
@@ -88,10 +91,21 @@ export function StaffSignIn() {
 
   return (
     <section className="staff" aria-labelledby="staff-heading">
-      <h2 id="staff-heading">{session?.role === "volunteer" ? messages.volunteer : messages.title}</h2>
+      <h2 id="staff-heading">{session ? (session.role === "volunteer" ? messages.volunteer : messages.admin) : messages.title}</h2>
       {session ? (
         <>
-          <p role="status">{session.role === "admin" ? messages.adminMfa : messages.volunteerStatus}</p>
+          {session.role === "volunteer" && <p role="status">{messages.volunteerStatus}</p>}
+          {session.role === "admin" && (session.verified ? (
+            <p role="status">{messages.adminReady}</p>
+          ) : (
+            <AdminMfa
+              projectUrl={projectUrl}
+              headers={authHeaders(session.accessToken)}
+              authenticators={session.authenticators}
+              onVerified={(accessToken) => setSession((current) =>
+                current === session ? { ...current, accessToken, verified: true } : current)}
+            />
+          ))}
           <div className="invite__form"><button onClick={signOut}>{messages.signOut}</button></div>
         </>
       ) : (

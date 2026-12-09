@@ -1,13 +1,14 @@
 # M1 Staff sign-in
 
-The staging home page accepts a staff email and password. Supabase Auth
-verifies the credentials and row-level security limits signed-in users to
-their own active profile. Roles are managed server-side. The current
-staging account still needs a profile assignment.
+- The staging Gmail account successfully signed in as an active Volunteer.
+- Supabase verifies credentials and row-level security limits staff to their
+  own active profile before admin MFA. A verified admin can read staff profiles.
+- Admins enroll their authenticator with a setup key or select an existing
+  authenticator, then enter a six-digit code. The database checks both the
+  active Admin role and the session's second-factor assurance level.
+- The profile and MFA migrations were verified on isolated PostgreSQL with
+  `tests/sql/staff_profiles_rls.sql` and then applied to staging.
 
-The migration is applied to staging. The rollback-only test
-`tests/sql/staff_profiles_rls.sql` passed on isolated PostgreSQL. A read-only
-staging query verified the deployed policy and SQL grants.
-
-Admin MFA enrollment, staff provisioning, audit logging, and the remaining
+An individual staging admin account is needed to test authenticator
+enrollment end to end. Staff provisioning, audit logging, and the remaining
 event schema and role tests are pending.

@@ -46,4 +46,32 @@ begin
 end;
 $$;
 
+set local request.jwt.claim.sub = '10000000-0000-4000-8000-000000000002';
+set local request.jwt.claims = '{"aal":"aal1"}';
+do $$
+begin
+  if public.can_access_admin() or (select count(*) from public.profiles) <> 1 then
+    raise exception 'Password alone must not unlock admin access';
+  end if;
+end;
+$$;
+
+set local request.jwt.claims = '{"aal":"aal2"}';
+do $$
+begin
+  if not public.can_access_admin() or (select count(*) from public.profiles) <> 3 then
+    raise exception 'An active admin with MFA must have admin access';
+  end if;
+end;
+$$;
+
+set local request.jwt.claim.sub = '10000000-0000-4000-8000-000000000001';
+do $$
+begin
+  if public.can_access_admin() or (select count(*) from public.profiles) <> 1 then
+    raise exception 'MFA must not add admin privileges to a volunteer';
+  end if;
+end;
+$$;
+
 rollback;
