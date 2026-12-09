@@ -1,1 +1,4 @@
 project_id = "hncc-event-manager"
+
+[functions.ses-events]
+verify_jwt = false

@@ -79,11 +79,26 @@ local Mailpit container.
 - Checks: 13 SQL suites (`tests/sql/qr_email_rls.sql` covers tokens, scope, confirm counts, backoff,
   feedback and the pass lookup), 17 Vitest tests, typecheck and build.
 
+## SES feedback (`ses-events`)
+
+Public function (`verify_jwt = false`). It accepts a message only if:
+- it comes from the topic in `SES_SNS_TOPIC_ARN`;
+- its signing certificate is on an `sns.<region>.amazonaws.com` HTTPS URL;
+- its SNS signature (version 1 or 2) verifies;
+- it is less than a day old.
+
+Subscription confirmations are followed only to SNS URLs. Bounce, Complaint and Delivery events call
+`email_record_feedback`; other event types are ignored.
+
+## Scheduled worker
+
+Migration `20261209160000` schedules `private.kick_email_worker()` every minute with pg_cron. It calls
+the worker (pg_net, `X-Cron-Secret`) only when an email is due. It needs two Vault secrets:
+`email_worker_url` (`https://<ref>.supabase.co/functions/v1/email-worker`) and `cron_secret` (same
+value as the function secret `CRON_SECRET`). Without them it does nothing.
+
 ## Not done yet
 
-- **`ses-events` webhook.** SNS signature checks, bounce/complaint/delivery feedback.
-  `email_record_feedback` is ready for it.
-- **pg_cron trigger** for the worker. Until then the admin tab drives the worker.
 - **"Send a test to me".**
 - **No real QR email can go out until SES production access is granted.** `app_config.email.sandbox`
   stays `true` until then, and the Send QR tab shows a test-mode banner.

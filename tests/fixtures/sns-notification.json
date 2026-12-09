@@ -1,0 +1,10 @@
+{
+  "Type": "Notification",
+  "MessageId": "5f1c0a3e-1111-2222-3333-444455556666",
+  "TopicArn": "arn:aws:sns:ap-south-1:000000000000:hncc-ses-events",
+  "Message": "{\"eventType\":\"Bounce\",\"mail\":{\"messageId\":\"0109018f-test-message\"},\"bounce\":{\"bounceType\":\"Permanent\"}}",
+  "Timestamp": "2026-12-09T16:00:00.000Z",
+  "SignatureVersion": "2",
+  "SigningCertURL": "https://sns.ap-south-1.amazonaws.com/SimpleNotificationService-test.pem",
+  "Signature": "aZXGX+QbhaDdkyOAlnEmcyUQhmMFxu372fRgOl/4bvNpoByh4sBrrvD1TpQ4bMHgj40LJZpkVp0opME9cj3NaYTRU5N6QW+sh/Rcp10XD1waecdfBH9PTg0ASw0knnfdx4q1fLPSoFzFkVOLQdM/Lc85Nkatub5F2xd4DnLc5vof/SDht8wBcy5z/7rXQee2jyn6s3Ph8i8gSUJaYi+bIMqtoxMQ6y9snkTpG96H45/xNb6NtFgYxhNIaD2SKnvhuVJKgAeLc5joKwtRTlDjY1aoLWTDSvJMq9GFbmDA9TExDSxvSGO4PWgUXx35YZD210a1e5kfIYm3YFsapOc3kA=="
+}
