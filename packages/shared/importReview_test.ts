@@ -20,7 +20,7 @@ Deno.test("review normalizes fields, flags invalid rows and groups duplicates", 
 
 Deno.test("database comparisons distinguish unchanged, changed, and possible duplicate", () => {
   const mapping = [{header:"Name",field:"name"}, {header:"Email",field:"email"}, {header:"Roll",field:"roll_no"}];
-  const original = validateRows([["Original", "old@example.com", "A1"]], mapping, "roll_no", "Asia/Kolkata")[0].values;
+  const original = { ...validateRows([["Original", "old@example.com", "A1"]], mapping, "roll_no", "Asia/Kolkata")[0].values, id: "p1", sessions: [] };
   const rows = validateRows([
     ["Original", "old@example.com", "A1"],
     ["Corrected", "new@example.com", "A1"],

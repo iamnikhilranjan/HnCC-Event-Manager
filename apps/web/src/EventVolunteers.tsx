@@ -5,15 +5,23 @@ import { CreateEvent } from "./CreateEvent";
 import { CsvMapping } from "./CsvMapping";
 import { EventLifecycle } from "./EventLifecycle";
 import { InviteVolunteer } from "./InviteVolunteer";
+import { Participants } from "./Participants";
 import { eventRequest } from "./eventApi";
 
 type Event = { id: string; name: string; slug?: string; status?: "draft" | "open" | "closed"; start_date?: string | null; end_date?: string | null };
 
 function urlEventSlug() {
-  return /^\/e\/([a-z0-9]+(?:-[a-z0-9]+)*)\/(?:settings|import)\/?$/.exec(window.location.pathname)?.[1];
+  return /^\/e\/([a-z0-9]+(?:-[a-z0-9]+)*)\/(?:settings|import|participants)\/?$/.exec(window.location.pathname)?.[1];
 }
 
-function eventUrl(event: Event, section = "settings") {
+type Section = "settings" | "import" | "participants";
+function urlSection(): Section {
+  if (typeof window === "undefined") return "settings";
+  const match = /\/(import|participants)\/?$/.exec(window.location.pathname);
+  return (match?.[1] as Section | undefined) ?? "settings";
+}
+
+function eventUrl(event: Event, section: Section = "settings") {
   return `/e/${event.slug}/${section}`;
 }
 type Volunteer = { id: string; full_name: string };
@@ -29,8 +37,7 @@ export function EventVolunteers({ projectUrl, headers, admin }: {
 }) {
   const [roster, setRoster] = useState<Roster>();
   const [eventId, setEventId] = useState("");
-  const [section, setSection] = useState(() =>
-    typeof window !== "undefined" && window.location.pathname.endsWith("/import") ? "import" : "settings");
+  const [section, setSection] = useState<Section>(urlSection);
   const [creating, setCreating] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -68,13 +75,13 @@ export function EventVolunteers({ projectUrl, headers, admin }: {
       setSelected([]);
       setNotice("");
       setCreating(false);
-      setSection(window.location.pathname.endsWith("/import") ? "import" : "settings");
+      setSection(urlSection());
     }
     window.addEventListener("popstate", restoreSelection);
     return () => window.removeEventListener("popstate", restoreSelection);
   }, [admin, roster]);
 
-  function chooseEvent(event: Event, nextSection = section) {
+  function chooseEvent(event: Event, nextSection: Section = section) {
     setSection(nextSection);
     setEventId(event.id);
     setSelected([]);
@@ -185,10 +192,17 @@ export function EventVolunteers({ projectUrl, headers, admin }: {
           <button type="button" className={section === "settings" ? undefined : "mfa__secondary"}
             aria-current={section === "settings" ? "page" : undefined}
             onClick={() => chooseEvent(currentEvent, "settings")}>{copy.csv.settings}</button>
+          <button type="button" className={section === "participants" ? undefined : "mfa__secondary"}
+            aria-current={section === "participants" ? "page" : undefined}
+            onClick={() => chooseEvent(currentEvent, "participants")}>{copy.participants.title}</button>
           <button type="button" className={section === "import" ? undefined : "mfa__secondary"}
             aria-current={section === "import" ? "page" : undefined}
             onClick={() => chooseEvent(currentEvent, "import")}>{copy.csv.title}</button>
         </nav>
+      )}
+      {admin && !creating && currentEvent && section === "participants" && (
+        <Participants key={eventId} eventId={eventId} eventStatus={currentEvent.status ?? "draft"}
+          projectUrl={projectUrl} headers={headers} />
       )}
       {admin && !creating && currentEvent && section === "import" && (
         <CsvMapping key={eventId} eventId={eventId} projectUrl={projectUrl} headers={headers} />

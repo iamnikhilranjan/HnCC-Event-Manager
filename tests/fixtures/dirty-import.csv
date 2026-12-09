@@ -1,0 +1,12 @@
+Timestamp,Full Name,E-mail,Roll No.,Branch,Contact Number,WhatsApp Number,Session you want to attend,Suggestions/Feedback,T-shirt size
+15/12/2026 14:22:01,  Aarav   Sharma ,AARAV@Example.com, btech/10123/23 ,CSE,+91 98765 43210,09876543210,"Python, C++",,M
+15/12/2026 14:25:00,Riya D'Souza,riya@gmial.com,BTECH/10124/23,ECE,12345,9876500000,Java,Great event,L
+15/12/2026 14:30:00,,missing-name@example.com,BTECH/10125/23,CSE,9876511111,,Python,,S
+15/12/2026 14:31:00,Bad Email,not-an-email,BTECH/10126/23,CSE,9876522222,,Python,,S
+15/12/2026 14:32:00,No Roll,noroll@example.com,,CSE,9876533333,,Python,,S
+16/12/2026 09:00:00,Aarav Sharma,aarav@example.com,BTECH/10127/23,CSE,9876544444,,Java,,M
+16/12/2026 09:05:00,Kabir Rao,kabir@example.com,BTECH/10200/23,EEE,9876555555,,"python,  java",,XL
+31/02/2026 10:00:00,Bad Date,baddate@example.com,BTECH/10201/23,ME,9876566666,,C++,,M
+16/12/2026 10:00:00,Existing Same,existing@example.com,BTECH/10001/23,CSE,9876577777,,Python,,M
+16/12/2026 10:05:00,Existing Edited,edited@example.com,BTECH/10002/23,CSE,9876588888,,Java,,L
+16/12/2026 10:10:00,Phone Twin,phonetwin@example.com,BTECH/10300/23,CSE,9876599999,,Go,,M
