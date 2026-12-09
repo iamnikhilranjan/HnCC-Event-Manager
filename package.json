@@ -1,0 +1,13 @@
+{
+  "name": "hncc-event-manager",
+  "private": true,
+  "workspaces": [
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @hncc/web",
+    "build": "npm run build -w @hncc/web",
+    "typecheck": "npm run typecheck -w @hncc/web",
+    "test": "npm run test -w @hncc/web"
+  }
+}

@@ -1,0 +1,104 @@
+:root {
+  color-scheme: dark;
+  --bg: #000000;
+  --text: #ffffff;
+  --line: rgb(255 255 255 / 20%);
+  --glass: rgb(24 30 35 / 45%);
+  --yellow: #ffed79;
+  --cyan: #98e8fc;
+  --surface: #0e1215;
+  --surface-hover: #151a1f;
+  --line-soft: rgb(255 255 255 / 10%);
+  --text-muted: #a3abb2;
+  --text-faint: #7d858c;
+  --ok: var(--cyan);
+  --warn: var(--yellow);
+  --error: #ff7a6b;
+  --font-body: Overpass, sans-serif;
+  --font-mono: "Overpass Mono", monospace;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+}
+
+.site-header {
+  position: sticky;
+  inset-block-start: 0;
+  border-block-end: 1px solid var(--line);
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+}
+
+.site-header__content,
+.event-shell {
+  inline-size: min(70%, 72rem);
+  margin-inline: auto;
+}
+
+.site-header__content {
+  padding-block: 1.125rem;
+  font-weight: 800;
+}
+
+.event-shell {
+  padding-block: clamp(4rem, 12vw, 10rem);
+}
+
+.event-shell p {
+  margin: 0 0 0.75rem;
+  color: var(--text-muted);
+  font-size: 1.25rem;
+}
+
+.event-shell h1 {
+  margin: 0;
+  font-size: clamp(2.5rem, 7vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+@media (max-width: 48rem) {
+  .site-header__content,
+  .event-shell {
+    inline-size: calc(100% - 2rem);
+  }
+}
+
+.invite h1 {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  margin-block-end: 1.5rem;
+}
+
+.invite__form {
+  display: grid;
+  gap: 0.75rem;
+  max-inline-size: 25rem;
+}
+
+.invite__form input,
+.invite__form button {
+  border: 1px solid var(--line);
+  padding: 0.75rem 1rem;
+  font: inherit;
+}
+
+.invite__form input {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.invite__form button {
+  justify-self: start;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 800;
+}
+
+.invite__form small {
+  color: var(--text-muted);
+}

@@ -1,0 +1,5 @@
+/hncc-agent-handoff/
+.env
+.env.*
+**/.env
+**/.env.*
