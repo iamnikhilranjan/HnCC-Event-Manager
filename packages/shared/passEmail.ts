@@ -57,8 +57,14 @@ export function renderTemplate(text: string, data: PassEmailData) {
     sessions: data.sessions.join(", "), date_range: dateRange(data.startDate, data.endDate),
     venue: data.venue ?? "", daily_time: data.dailyTime ?? "", pass_link: data.passLink,
   };
-  return text.replace(TOKEN_PATTERN, (match, token: string) =>
-    token.startsWith("extra.") ? data.extra[token.slice(6)] ?? "" : values[token] ?? match);
+  const value = (match: string, token: string) =>
+    token.startsWith("extra.") ? data.extra[token.slice(6)] ?? "" : values[token] ?? match;
+  // A line whose placeholders are all empty ("Venue: {{venue}}" with no venue) is left out entirely.
+  return text.split("\n").flatMap((line) => {
+    const tokens = [...line.matchAll(TOKEN_PATTERN)];
+    if (tokens.length && tokens.every(([match, token]) => !value(match, token).trim())) return [];
+    return [line.replace(TOKEN_PATTERN, value)];
+  }).join("\n");
 }
 
 /** `7K3M-Q9XD-4HTR-2WZP-8N…` — groups of four for typing (plan §8.1). */

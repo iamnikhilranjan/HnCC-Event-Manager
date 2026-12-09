@@ -25,6 +25,13 @@ describe("pass email", () => {
       .toBe("Asha Rao · Day 1, Day 2 · 14–15 January 2027 · M ·  · {{x}}");
   });
 
+  test("drops lines whose placeholders are all empty", () => {
+    const sparse = { ...data, sessions: [], venue: null };
+    expect(renderTemplate("Hi {{name}},\n\nSessions: {{sessions}}\nVenue: {{venue}}\nDates: {{date_range}}\nNo tokens here", sparse))
+      .toBe("Hi Asha Rao,\n\nDates: 14–15 January 2027\nNo tokens here");
+    expect(renderTemplate("Where: {{venue}} on {{date_range}}", sparse)).toBe("Where:  on 14–15 January 2027");
+  });
+
   test("formats date ranges", () => {
     expect(dateRange("2027-01-14", null)).toBe("14 January 2027");
     expect(dateRange("2027-01-31", "2027-02-01")).toBe("31 January–1 February 2027");
