@@ -58,6 +58,9 @@ describe("pass email", () => {
     expect(message).toContain('Content-Disposition: attachment; filename="pass.png"');
     const [text, html, inline, attachment] = decodeParts(message);
     expect(text.toString()).toContain("type this code: 7K3M-Q9XD");
+    expect(text.toString()).toContain("You received this because you registered");
+    expect(text.toString()).toContain("https://events.example.test/about");
+    expect(html.toString()).toContain("Questions, or to stop these emails: hnccbits@gmail.com");
     expect(text.toString()).toContain("A newer email replaces this pass");
     expect(html.toString()).toContain("Hello &lt;Asha&gt;");
     expect(html.toString()).toContain('src="cid:qr-b1@hncc"');

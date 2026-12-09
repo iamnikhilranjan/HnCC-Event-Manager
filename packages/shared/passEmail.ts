@@ -70,6 +70,9 @@ export function renderTemplate(text: string, data: PassEmailData) {
 /** `7K3M-Q9XD-4HTR-2WZP-8N…` — groups of four for typing (plan §8.1). */
 export const formatPassCode = (token: string) => token.match(/.{1,4}/g)?.join("-") ?? token;
 
+const CLUB = "Hackathon and Coding Club, BIT Sindri";
+const CLUB_EMAIL = "hnccbits@gmail.com";
+
 /** The lines the system adds under every QR email; the admin cannot remove them (CR-01 §6.5). */
 export function systemFooter(code: string, passLink: string) {
   return [
@@ -77,6 +80,8 @@ export function systemFooter(code: string, passLink: string) {
     `If the QR does not scan, the volunteer can type this code: ${code}`,
     `Your pass is also at ${passLink}`,
     "A newer email replaces this pass. If you received more than one, use the latest; earlier QR codes stop working.",
+    `You received this because you registered for this event with the ${CLUB}. We only email you about events you register for. `
+      + `Questions, or to stop these emails: ${CLUB_EMAIL}. About and privacy: ${new URL("/about", passLink).href}`,
   ];
 }
 
@@ -128,7 +133,8 @@ export function buildPassMessage(message: PassMessage) {
     + `<p style="margin:0 0 16px"><img src="cid:${cid}" width="300" height="300" alt="QR code for ${escapeHtml(message.code)}" style="display:block;border:0"></p>`
     + `<p style="margin:0 0 16px">If the QR does not scan, the volunteer can type this code:<br><strong style="font-family:Courier,monospace;font-size:20px;letter-spacing:1px">${escapeHtml(message.code)}</strong></p>`
     + `<p style="margin:0 0 16px">Your pass is also at <a href="${escapeHtml(message.passLink)}" style="color:#000000">${escapeHtml(message.passLink)}</a></p>`
-    + `<p style="margin:0">${escapeHtml(footer[3])}</p></body></html>`;
+    + `<p style="margin:0 0 16px">${escapeHtml(footer[3])}</p>`
+    + `<p style="margin:0;font-size:13px;color:#444444">${escapeHtml(footer[4])}</p></body></html>`;
   const png = wrap(base64(message.qrPng));
   const extra = Object.entries(message.headers ?? {}).map(([key, value]) => {
     if (/[\r\n:]/.test(key) || /[\r\n]/.test(value)) throw new Error("Invalid header");

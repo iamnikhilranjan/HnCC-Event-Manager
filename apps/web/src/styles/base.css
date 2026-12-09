@@ -1201,3 +1201,44 @@ nav.event-roster__form {
     gap: 0.25rem;
   }
 }
+
+/* Public About / privacy page (SES review). */
+.about {
+  max-inline-size: 46rem;
+}
+
+.about h2 {
+  margin: 2rem 0 0.75rem;
+  font-size: 1.375rem;
+}
+
+.about ul {
+  margin: 0 0 0.75rem;
+  padding-inline-start: 1.25rem;
+  color: var(--text-muted);
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+.about li + li {
+  margin-block-start: 0.5rem;
+}
+
+.event-shell .about > p:not(:first-child) {
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+.event-shell .about-link {
+  margin-block-start: 2rem;
+  font-size: 1rem;
+}
+
+.about a,
+.about-link a {
+  color: inherit;
+}
+
+.event-shell .about h1 {
+  margin-block-end: 1.5rem;
+}
