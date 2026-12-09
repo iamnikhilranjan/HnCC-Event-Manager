@@ -128,9 +128,6 @@ export function classifyRows(rows: ReviewRow[], existing: Participant[], identit
   return rows.map((row) => {
     if (row.state === "error") return row;
     const value = row.values;
-    if ((counts.get(`email:${value.email}`) ?? 0) > 1 || (counts.get(`roll:${value.roll_no}`) ?? 0) > 1) {
-      return { ...row, state:"duplicate", issues:[...row.issues,"fileDuplicate"] };
-    }
     const matches = existing.filter((candidate) => identity === "roll_no"
       ? candidate.roll_no === value.roll_no : candidate.email === value.email);
     const match = matches[0];
@@ -139,12 +136,16 @@ export function classifyRows(rows: ReviewRow[], existing: Participant[], identit
       || (value.contact_number && candidate.contact_number === value.contact_number)
       || (names(value) && names(candidate) === names(value))
     ));
-    if (matches.length > 1 || conflict) return { ...row, state:"possible_duplicate", issues:[...row.issues,"databaseDuplicate"] };
-    if (!match) return row;
-    const equal = fields.every((field) => field === "registered_at" && match.registered_at && value.registered_at
+    const equal = match && fields.every((field) => field === "registered_at" && match.registered_at && value.registered_at
       ? Date.parse(match.registered_at) === Date.parse(value.registered_at) : match[field] === value[field])
       && Object.keys(match.extra).length === Object.keys(value.extra).length
       && Object.entries(value.extra).every(([key, extra]) => match.extra[key] === extra);
-    return { ...row, state:equal ? "unchanged" : "changed", issues:equal ? row.issues : [...row.issues,"changed"] };
+    if (matches.length === 1 && equal) return { ...row, state: "unchanged" };
+    if (matches.length > 1 || conflict) return { ...row, state: "possible_duplicate", issues: [...row.issues, "databaseDuplicate"] };
+    if (match) return { ...row, state: "changed", issues: [...row.issues, "changed"] };
+    if ((counts.get(`email:${value.email}`) ?? 0) > 1 || (counts.get(`roll:${value.roll_no}`) ?? 0) > 1) {
+      return { ...row, state: "duplicate", issues: [...row.issues, "fileDuplicate"] };
+    }
+    return row;
   });
 }
