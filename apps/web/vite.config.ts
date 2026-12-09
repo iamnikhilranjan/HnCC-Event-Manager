@@ -33,8 +33,16 @@ export default defineConfig({
       workbox: {
         globPatterns: ["**/*.{html,js,css,woff2,png}"],
         globIgnores: ["**/workbox-*.js", "**/sw.js"],
-        navigateFallback: "/index.html",
-        navigateFallbackDenylist: [/^\/(?:api|accept-invite)(?:\/|$)/],
+        directoryIndex: "",
+        runtimeCaching: [
+          {
+            urlPattern: ({ request, url, sameOrigin }) =>
+              sameOrigin && request.mode === "navigate" &&
+              !/^\/(?:api|accept-invite)(?:\/|$)/.test(url.pathname),
+            handler: "NetworkOnly",
+            options: { precacheFallback: { fallbackURL: "/index.html" } },
+          },
+        ],
         cleanupOutdatedCaches: true,
       },
     }),
