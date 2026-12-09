@@ -41,6 +41,9 @@ export default defineConfig(({ command, mode }) => {
           globPatterns: ["**/*.{html,js,css,woff2,png}"],
           globIgnores: ["**/workbox-*.js", "**/sw.js"],
           directoryIndex: "",
+          navigateFallback: null,
+          skipWaiting: true,
+          clientsClaim: true,
           runtimeCaching: [
             {
               urlPattern: ({ request, url, sameOrigin }) =>

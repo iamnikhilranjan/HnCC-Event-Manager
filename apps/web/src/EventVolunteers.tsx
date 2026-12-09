@@ -3,6 +3,7 @@ import { copy } from "./copy";
 import { AttendanceWindows } from "./AttendanceWindows";
 import { CreateEvent } from "./CreateEvent";
 import { EventLifecycle } from "./EventLifecycle";
+import { InviteVolunteer } from "./InviteVolunteer";
 import { eventRequest } from "./eventApi";
 
 type Event = { id: string; name: string; slug?: string; status?: "draft" | "open" | "closed"; start_date?: string | null; end_date?: string | null };
@@ -96,6 +97,20 @@ export function EventVolunteers({ projectUrl, headers, admin }: {
     }
   }
 
+  async function refreshRoster() {
+    try {
+      const [volunteers, assignments] = await Promise.all([
+        eventRequest<Volunteer[]>(projectUrl, headers, "profiles?select=id,full_name&role=eq.volunteer&active=is.true&order=full_name"),
+        eventRequest<Assignment[]>(projectUrl, headers, "event_staff?select=event_id,volunteer_id:profile_id"),
+      ]);
+      setRoster((current) => current ? { ...current, volunteers, assignments } : current);
+      setSelected((current) => current.filter((id) =>
+        !assignments.some((item) => item.event_id === eventId && item.volunteer_id === id)));
+    } catch {
+      setError(true);
+    }
+  }
+
   async function assign(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!roster || !eventId || !selected.length || busy) return;
@@ -186,6 +201,7 @@ export function EventVolunteers({ projectUrl, headers, admin }: {
             {!!available.length && <button disabled={!selected.length || busy}>{messages.assign}</button>}
 
           </form>
+          <InviteVolunteer key={eventId} projectUrl={projectUrl} headers={headers} eventId={eventId} onAssigned={refreshRoster} />
           <AttendanceWindows key={`${eventId}:${currentEvent.start_date ?? ""}:${currentEvent.end_date ?? ""}`}
             eventId={eventId} projectUrl={projectUrl} headers={headers}
             canEditDates={currentEvent.status === "draft"}

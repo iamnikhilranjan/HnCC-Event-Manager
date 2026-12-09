@@ -41,7 +41,9 @@ attendance windows are read-only.
 The existing Code Camp draft can be dated using **Attendance windows → Set
 event dates**. The action fills only missing windows and preserves the draft's
 roster and existing windows. Confirmed event dates still need to be entered.
-Adding volunteers by invitation remains open M1 work.
+Verified admins can invite a volunteer from the event roster. Existing
+confirmed volunteers are assigned without a new email. Staging SMTP is
+limited to approved SES sandbox recipients.
 CSV mapping belongs to M2. Individual and bulk QR sending belong to M4.
 
 Draft date setup accepts an explicit end date. Extending a draft fills newly
