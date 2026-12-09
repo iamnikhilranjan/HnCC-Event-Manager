@@ -7,7 +7,7 @@ test("the foundation shell identifies the app and current event", () => {
   const html = renderToStaticMarkup(<App />);
 
   expect(html).toContain(copy.appName);
-  expect(html).toContain(`<h1>${copy.eventName}</h1>`);
+  expect(html).toContain(`<h1>${copy.homeTitle}</h1>`);
   expect(html).toContain("<main");
   expect(html).toContain(copy.access.title);
   expect(html).toContain(copy.access.role);

@@ -63,7 +63,7 @@ export function Dashboard({ eventId, projectUrl, headers }: { eventId: string; p
 
       <div className="dashboard__figures">
         <div className="dashboard__group">
-          <h4>{today ? messages.today(today.day_no) : messages.registrations}</h4>
+          <h4>{today ? messages.today(today.day_no) : messages.todayIdle}</h4>
           {today ? (
             <dl className="figures">
               <div><dt>{messages.present}</dt><dd className="figures__big">{today.present}</dd></div>
@@ -73,7 +73,7 @@ export function Dashboard({ eventId, projectUrl, headers }: { eventId: string; p
           ) : <p>{messages.noLiveDay}</p>}
         </div>
         <div className="dashboard__group">
-          {today && <h4>{messages.registrations}</h4>}
+          <h4>{messages.registrations}</h4>
           <dl className="figures">
             <div><dt>{messages.registered}</dt><dd>{summary.totals.registered}</dd></div>
             <div><dt>{messages.approved}</dt><dd>{summary.totals.approved}</dd></div>

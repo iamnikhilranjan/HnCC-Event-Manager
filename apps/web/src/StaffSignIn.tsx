@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { copy } from "./copy";
 import { EventVolunteers } from "./EventVolunteers";
 import { Scanner } from "./Scanner";
@@ -10,7 +10,8 @@ import {
 
 const messages = copy.access;
 
-export function StaffSignIn() {
+/** `hero` (club name and app title) shows only on the sign-in screen, not once signed in. */
+export function StaffSignIn({ hero }: { hero?: ReactNode } = {}) {
   const [session, setSession] = useState<AccessSession | null>(null);
   const [restoring, setRestoring] = useState(() => !!rememberedToken());
   const [busy, setBusy] = useState(false);
@@ -123,6 +124,8 @@ export function StaffSignIn() {
   }
 
   return (
+    <>
+    {!session && hero}
     <section className="staff" aria-labelledby="staff-heading">
       <div className="staff__heading">
         <h2 id="staff-heading">{session ? (session.role === "volunteer" ? messages.volunteer : messages.admin) : messages.title}</h2>
@@ -177,5 +180,6 @@ export function StaffSignIn() {
         </form>
       )}
     </section>
+    </>
   );
 }

@@ -2,7 +2,8 @@ export const copy = {
   appName: "HnCC Event Manager",
   shortName: "HnCC Events",
   clubName: "Hackathon and Coding Club, BIT Sindri",
-  eventName: "Code Camp 2K26",
+  homeTitle: "Event Manager",
+  logoAlt: "HnCC logo",
   aboutLink: "About these emails and privacy",
   about: {
     title: "About HnCC Event Manager",
@@ -558,6 +559,7 @@ export const copy = {
     audit: "Audit log",
     health: "System health",
     backToEvent: "Back to event",
+    backTo: (name: string) => `← Back to ${name}`,
   },
   dashboard: {
     title: "Dashboard",
@@ -571,6 +573,7 @@ export const copy = {
     rejected: "Rejected",
     withdrawn: "Withdrawn",
     today: (day: number) => `Today · Day ${day}`,
+    todayIdle: "Today",
     noLiveDay: "No check-in window is open right now.",
     present: "Present",
     absent: "Absent",

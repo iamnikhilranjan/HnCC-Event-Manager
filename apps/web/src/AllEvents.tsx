@@ -141,8 +141,12 @@ export function AllEvents({ projectUrl, headers, onOpen, onChanged }: {
               <th scope="col">{messages.presentToday}</th><th scope="col">{messages.actions}</th>
             </tr></thead>
             <tbody>{shown.map((row) => (
-              <tr key={row.id}>
-                <td>{row.name} <small className="mono">{row.code_prefix}</small>
+              <tr key={row.id} className="all-events__row" onClick={(event) => {
+                // The whole row opens the event; buttons and links inside it keep their own action.
+                if (!(event.target as HTMLElement).closest("a, button, input, select")) onOpen(row);
+              }}>
+                <td><a className="all-events__name" href={`/e/${row.slug}/${row.status === "archived" ? "reports" : "dashboard"}`}
+                  onClick={(event) => { event.preventDefault(); onOpen(row); }}>{row.name}</a> <small className="mono">{row.code_prefix}</small>
                   {row.cloned_from && <><br /><small>{messages.clonedFrom(row.cloned_from)}</small></>}</td>
                 <td>{dates(row)}</td>
                 <td><span className={`event-status event-status--${row.status}`}>{copy.events.status[row.status]}</span></td>

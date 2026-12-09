@@ -36,7 +36,7 @@ body {
 
 .site-header__content,
 .event-shell {
-  inline-size: min(70%, 72rem);
+  inline-size: min(100% - 4rem, 76rem);
   margin-inline: auto;
 }
 
@@ -46,7 +46,12 @@ body {
 }
 
 .event-shell {
-  padding-block: clamp(4rem, 12vw, 10rem);
+  padding-block: 2.5rem 4rem;
+}
+
+/* Club name and app title, on the sign-in screen only. */
+.app-hero {
+  margin-block: clamp(1.5rem, 6vw, 5rem) 3rem;
 }
 
 .event-shell p {
@@ -113,7 +118,6 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  max-inline-size: 32rem;
   margin-block-end: 1rem;
 }
 
@@ -1241,4 +1245,105 @@ nav.event-roster__form {
 
 .event-shell .about h1 {
   margin-block-end: 1.5rem;
+}
+
+/* Header brand: HnCC logo + app name. */
+.site-header__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 0.75rem;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.site-header__brand img {
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: 50%;
+}
+
+/* Pages outside an event (All events, Users, Audit log, System health). */
+.page-back {
+  display: inline-block;
+  margin-block-end: 1rem;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.page-back:hover,
+.page-back:focus-visible {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-end: 1.25rem;
+}
+
+.page-header h3 {
+  margin: 0;
+}
+
+.page-header__action {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.75rem 1.25rem;
+  background: var(--text);
+  color: var(--bg);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.users > .invite__form:first-child {
+  margin-block-end: 1.25rem;
+}
+
+/* All events: the whole row opens the event. */
+.all-events__row {
+  cursor: pointer;
+}
+
+.all-events__row:hover td {
+  background: var(--surface-hover);
+}
+
+.all-events__name {
+  color: var(--text);
+  font-weight: 700;
+}
+
+fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+/* Users: let long cells wrap so the action links stay visible. */
+.users td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.users td.all-events__actions {
+  white-space: nowrap;
+}
+
+/* Scanner: room between the camera, typed code and recent scans. */
+.scanner > .invite__form,
+.scanner > form,
+.scanner > h4,
+.scanner > ol {
+  margin-block-start: 1rem;
+}
+
+.scanner > .scanner__typed {
+  margin-block-start: 1.75rem;
 }

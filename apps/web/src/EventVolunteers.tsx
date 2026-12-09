@@ -236,19 +236,29 @@ export function EventVolunteers({ projectUrl, headers, admin }: {
       )}
       {admin && page && (
         <>
-          <h3>{pageTitle(page)}</h3>
-          {currentEvent && (
-            <div className="invite__form"><button type="button" className="mfa__secondary"
-              onClick={() => chooseEvent(currentEvent, section)}>{copy.nav.backToEvent}: {currentEvent.name}</button></div>
+          {currentEvent?.slug && (
+            <a className="page-back" href={eventUrl(currentEvent, section)}
+              onClick={(event) => { event.preventDefault(); chooseEvent(currentEvent, section); }}>
+              {copy.nav.backTo(currentEvent.name)}
+            </a>
           )}
-          {page === "events" && <AllEvents projectUrl={projectUrl} headers={headers}
+          <div className="page-header">
+            <h3>{pageTitle(page)}</h3>
+            {page === "events" && !creating && (
+              <button type="button" className="page-header__action" onClick={() => setCreating(true)}>{copy.events.newEvent}</button>
+            )}
+          </div>
+          {page === "events" && creating && (
+            <CreateEvent projectUrl={projectUrl} headers={headers} onCancel={() => setCreating(false)} onCreated={refreshEvents} />
+          )}
+          {page === "events" && !creating && <AllEvents projectUrl={projectUrl} headers={headers}
             onOpen={(row) => void openFromList(row)} onChanged={() => { void reloadEvents(); void refreshRoster(); }} />}
           {page === "users" && <Users projectUrl={projectUrl} headers={headers} />}
           {page === "audit" && <AuditLog projectUrl={projectUrl} headers={headers} />}
           {page === "health" && <SystemHealth projectUrl={projectUrl} headers={headers} />}
         </>
       )}
-      {!page && <h3>{admin ? (currentEvent?.name ?? messages.chooseEvent) : messages.myEvents}</h3>}
+      {!page && (!admin || !currentEvent) && <h3>{admin ? messages.chooseEvent : messages.myEvents}</h3>}
       {admin && !page && roster && (
         <div className="event-picker">
           {!!roster.events.length && (
@@ -269,14 +279,14 @@ export function EventVolunteers({ projectUrl, headers, admin }: {
               </div>
             </>
           )}
-          {!creating && (
+          {!roster.events.length && !creating && (
             <div className="invite__form"><button type="button" onClick={() => setCreating(true)} disabled={busy}>
               {copy.events.newEvent}
             </button></div>
           )}
         </div>
       )}
-      {admin && creating && (
+      {admin && creating && !page && (
         <CreateEvent projectUrl={projectUrl} headers={headers} onCancel={() => setCreating(false)} onCreated={refreshEvents} />
       )}
       {error && <p role="alert">{messages.rosterError}</p>}
