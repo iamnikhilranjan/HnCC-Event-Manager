@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { copy } from "./copy";
+import { EventVolunteers } from "./EventVolunteers";
 import { AdminMfa, type Authenticator } from "./AdminMfa";
 
 const messages = copy.staff;
@@ -94,9 +95,11 @@ export function StaffSignIn() {
       <h2 id="staff-heading">{session ? (session.role === "volunteer" ? messages.volunteer : messages.admin) : messages.title}</h2>
       {session ? (
         <>
-          {session.role === "volunteer" && <p role="status">{messages.volunteerStatus}</p>}
+          {session.role === "volunteer" && (
+            <EventVolunteers projectUrl={projectUrl} headers={authHeaders(session.accessToken)} admin={false} />
+          )}
           {session.role === "admin" && (session.verified ? (
-            <p role="status">{messages.adminReady}</p>
+            <EventVolunteers projectUrl={projectUrl} headers={authHeaders(session.accessToken)} admin />
           ) : (
             <AdminMfa
               projectUrl={projectUrl}

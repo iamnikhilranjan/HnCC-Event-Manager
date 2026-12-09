@@ -9,6 +9,14 @@
 - The profile and MFA migrations were verified on isolated PostgreSQL with
   `tests/sql/staff_profiles_rls.sql` and then applied to staging.
 
-An individual staging admin account is needed to test authenticator
-enrollment end to end. Staff provisioning, audit logging, and the remaining
-event schema and role tests are pending.
+An approved staging admin and volunteer have been provisioned. Staging
+contains a draft Code Camp 2K26 event with an initial volunteer assignment.
+Verified admins can select multiple existing active volunteers and assign
+them in one operation. A volunteer can see their own assigned event names.
+Assignments are idempotent and record an audit entry per newly assigned person.
+`tests/sql/event_volunteers_rls.sql` exercises roster isolation, retries,
+auditing, and the second-factor requirement.
+
+The volunteer still needs mailbox verification and a password setup link.
+Admin authenticator enrollment still needs a user walkthrough. Staff invitation
+from the app and the remaining event schema are pending.
