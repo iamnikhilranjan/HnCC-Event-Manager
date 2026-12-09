@@ -1,38 +1,70 @@
-import { useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { copy } from "./copy";
 import { EventVolunteers } from "./EventVolunteers";
-import { AdminMfa, type Authenticator } from "./AdminMfa";
+import { AdminMfa } from "./AdminMfa";
+import {
+  accessSession, authHeaders, projectUrl, refreshAccess, rememberedToken,
+  rememberToken, requestTokens, revokeSession, type AccessSession, type AuthTokens,
+} from "./accessSession";
 
 const messages = copy.access;
-const projectUrl = import.meta.env.VITE_SUPABASE_URL;
-const publishableKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-
-type StaffSession = {
-  accessToken: string;
-  role: "admin" | "volunteer";
-  authenticators: Authenticator[];
-  verified?: boolean;
-};
-
-function authHeaders(accessToken?: string) {
-  return {
-    apikey: publishableKey,
-    "Content-Type": "application/json",
-    ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-  };
-}
-
-async function revokeSession(accessToken: string) {
-  await fetch(new URL("/auth/v1/logout?scope=local", projectUrl), {
-    method: "POST",
-    headers: authHeaders(accessToken),
-  }).catch(() => undefined);
-}
 
 export function StaffSignIn() {
-  const [session, setSession] = useState<StaffSession | null>(null);
+  const [session, setSession] = useState<AccessSession | null>(null);
+  const [restoring, setRestoring] = useState(() => !!rememberedToken());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const generation = useRef(0);
+
+  const restore = useCallback(async () => {
+    const token = rememberedToken();
+    if (!token) return;
+    const attempt = ++generation.current;
+    setRestoring(true);
+    setError("");
+    try {
+      const restored = await refreshAccess(token);
+      if (attempt !== generation.current) return;
+      rememberToken(restored?.refreshToken);
+      setSession(restored);
+    } catch {
+      if (attempt === generation.current) setError(messages.restoreFailed);
+    } finally {
+      if (attempt === generation.current) setRestoring(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void restore();
+    return () => { generation.current++; };
+  }, [restore]);
+
+  useEffect(() => {
+    if (!session) return;
+    let active = true;
+    let timer: ReturnType<typeof setTimeout>;
+    async function renew(current: AccessSession) {
+      try {
+        const renewed = await refreshAccess(rememberedToken() ?? current.refreshToken);
+        if (!active) return;
+        rememberToken(renewed?.refreshToken);
+        setSession(renewed);
+      } catch {
+        if (!active) return;
+        if (Date.now() >= current.expiresAt) {
+          setSession(null);
+          setError(messages.restoreFailed);
+        } else {
+          timer = setTimeout(() => void renew(current), Math.min(30_000, current.expiresAt - Date.now()));
+        }
+      }
+    }
+    timer = setTimeout(() => void renew(session), Math.max(1_000, session.expiresAt - Date.now() - 60_000));
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [session]);
 
   async function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -49,12 +81,7 @@ export function StaffSignIn() {
     let accessToken: string | undefined;
 
     try {
-      if (!projectUrl || !publishableKey) throw new Error("Missing Auth configuration");
-      const credentials = await fetch(new URL("/auth/v1/token?grant_type=password", projectUrl), {
-        method: "POST",
-        headers: authHeaders(),
-        body: JSON.stringify({ email: email.trim(), password }),
-      });
+      const credentials = await requestTokens("password", { email: email.trim(), password });
       if ([400, 401, 422].includes(credentials.status)) {
         setError(messages.invalid);
         return;
@@ -65,30 +92,17 @@ export function StaffSignIn() {
       }
       if (!credentials.ok) throw new Error("Authentication failed");
 
-      const auth: { access_token?: string; user?: { id?: string; factors?: Authenticator[] } } = await credentials.json();
-      if (!auth.access_token || !auth.user?.id) throw new Error("Missing authenticated user");
+      const auth: AuthTokens = await credentials.json();
       accessToken = auth.access_token;
-      const profileUrl = new URL("/rest/v1/profiles", projectUrl);
-      profileUrl.search = new URLSearchParams({ select: "role", id: `eq.${auth.user.id}`, active: "is.true" }).toString();
-      const profile = await fetch(profileUrl, {
-        headers: authHeaders(accessToken),
-        cache: "no-store",
-      });
-      if (!profile.ok) throw new Error("Profile lookup failed");
-      const rows: { role?: unknown }[] = await profile.json();
-      const role = rows[0]?.role;
-      if (role !== "admin" && role !== "volunteer") {
+      const next = await accessSession(auth);
+      if (!next || next.role !== selectedRole) {
         await revokeSession(accessToken);
-        setError(messages.noAccess);
-        return;
-      }
-      if (role !== selectedRole) {
-        await revokeSession(accessToken);
-        setError(messages.wrongRole);
+        setError(next ? messages.wrongRole : messages.noAccess);
         return;
       }
       form.reset();
-      setSession({ accessToken, role, authenticators: auth.user?.factors ?? [] });
+      rememberToken(next.refreshToken);
+      setSession(next);
     } catch {
       if (accessToken) await revokeSession(accessToken);
       setError(messages.unavailable);
@@ -99,6 +113,8 @@ export function StaffSignIn() {
 
   function signOut() {
     if (!session) return;
+    generation.current++;
+    rememberToken();
     setSession(null);
     void revokeSession(session.accessToken);
   }
@@ -113,7 +129,7 @@ export function StaffSignIn() {
           </div>
         )}
       </div>
-      {session ? (
+      {restoring ? <p role="status">{messages.restoring}</p> : session ? (
         <>
           {session.role === "volunteer" && (
             <EventVolunteers projectUrl={projectUrl} headers={authHeaders(session.accessToken)} admin={false} />
@@ -126,8 +142,13 @@ export function StaffSignIn() {
               headers={authHeaders(session.accessToken)}
               authenticators={session.authenticators}
               onSignOut={signOut}
-              onVerified={(accessToken) => setSession((current) =>
-                current === session ? { ...current, accessToken, verified: true } : current)}
+              onVerified={(tokens) => {
+                rememberToken(tokens.refresh_token);
+                setSession({
+                  ...session, accessToken: tokens.access_token, refreshToken: tokens.refresh_token,
+                  expiresAt: Date.now() + tokens.expires_in * 1_000, verified: true,
+                });
+              }}
             />
           ))}
         </>
@@ -146,6 +167,9 @@ export function StaffSignIn() {
           <label htmlFor="staff-password">{messages.password}</label>
           <input id="staff-password" name="password" type="password" autoComplete="current-password" required disabled={busy} />
           {error && <p role="alert">{error}</p>}
+          {error === messages.restoreFailed && (
+            <button type="button" onClick={() => void restore()}>{messages.tryRestore}</button>
+          )}
           <button disabled={busy}>{busy ? messages.signingIn : messages.signIn}</button>
         </form>
       )}

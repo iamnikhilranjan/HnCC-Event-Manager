@@ -316,3 +316,48 @@ body {
 .invite__form button:disabled {
   opacity: 0.55;
 }
+
+.csv-mapping {
+  max-inline-size: 56rem;
+  margin-block: 1.5rem;
+}
+
+.csv-mapping__form {
+  max-inline-size: none;
+  margin-block-start: 1.5rem;
+}
+
+.csv-mapping__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.25fr);
+  gap: 1rem;
+  border-block-start: 1px solid var(--line-soft);
+  padding-block: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.csv-mapping__row small {
+  display: block;
+  margin-block-start: 0.25rem;
+}
+
+.csv-mapping__examples {
+  color: var(--text-muted);
+}
+
+.csv-mapping__controls {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.csv-mapping__controls input:not([type="checkbox"]) {
+  box-sizing: border-box;
+  inline-size: 100%;
+}
+
+@media (max-width: 48rem) {
+  .csv-mapping__row {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+}

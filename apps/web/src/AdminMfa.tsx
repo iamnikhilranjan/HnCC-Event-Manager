@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { copy } from "./copy";
+import type { AuthTokens } from "./accessSession";
 
 export type Authenticator = {
   id: string;
@@ -11,7 +12,7 @@ type Props = {
   projectUrl: string;
   headers: HeadersInit;
   authenticators: Authenticator[];
-  onVerified: (accessToken: string) => void;
+  onVerified: (tokens: AuthTokens) => void;
   onSignOut: () => void;
 };
 
@@ -69,15 +70,15 @@ export function AdminMfa({ projectUrl, headers, authenticators, onVerified, onSi
     try {
       const path = `/auth/v1/factors/${encodeURIComponent(id)}`;
       const challenge = await post<{ id: string }>(`${path}/challenge`, {});
-      const session = await post<{ access_token: string }>(`${path}/verify`, { challenge_id: challenge.id, code });
-      if (!session.access_token) throw new Error("Missing verified session");
+      const session = await post<AuthTokens>(`${path}/verify`, { challenge_id: challenge.id, code });
+      if (!session.access_token || !session.refresh_token || !Number.isFinite(session.expires_in) || session.expires_in <= 0) throw new Error("Missing verified session");
       const verifiedHeaders = new Headers(headers);
       verifiedHeaders.set("Authorization", `Bearer ${session.access_token}`);
       const allowed = await post<boolean>("/rest/v1/rpc/can_access_admin", {}, verifiedHeaders);
       if (allowed !== true) throw new Error("No active admin access");
       form.reset();
       setEnrollment(undefined);
-      onVerified(session.access_token);
+      onVerified(session);
     } catch {
       setError(messages.mfaError);
     } finally {
