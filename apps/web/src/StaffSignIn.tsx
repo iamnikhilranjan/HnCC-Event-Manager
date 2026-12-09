@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { copy } from "./copy";
 import { EventVolunteers } from "./EventVolunteers";
+import { Scanner } from "./Scanner";
 import { AdminMfa } from "./AdminMfa";
 import {
   accessSession, authHeaders, projectUrl, refreshAccess, rememberedToken,
@@ -132,7 +133,7 @@ export function StaffSignIn() {
       {restoring ? <p role="status">{messages.restoring}</p> : session ? (
         <>
           {session.role === "volunteer" && (
-            <EventVolunteers projectUrl={projectUrl} headers={authHeaders(session.accessToken)} admin={false} />
+            <Scanner projectUrl={projectUrl} headers={authHeaders(session.accessToken)} />
           )}
           {session.role === "admin" && (session.verified ? (
             <EventVolunteers projectUrl={projectUrl} headers={authHeaders(session.accessToken)} admin />

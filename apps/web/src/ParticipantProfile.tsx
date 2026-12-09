@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { copy } from "./copy";
 import { ApiError, eventRequest } from "./eventApi";
+import { ProfileAttendance } from "./ProfileAttendance";
 import { ProfileEmail } from "./ProfileEmail";
 import { appliesTo, type Action, type Status } from "./Participants";
 
@@ -145,7 +146,9 @@ export function ParticipantProfile({ participantId, projectUrl, headers, onBack 
           {details.map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}
         </dl>
       )}
-      <p className="participant-profile__muted">{messages.attendanceLater}</p>
+      <ProfileAttendance key={participant.status} participantId={participant.id} approved={participant.status === "approved"}
+        editable={event.status === "open" || event.status === "closed"} timezone={event.timezone}
+        projectUrl={projectUrl} headers={headers} />
 
       {readOnly ? <p>{messages.readOnly}</p> : !editing && (
         <div className="invite__form mfa__actions">

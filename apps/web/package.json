@@ -1,6 +1,7 @@
 {
   "name": "@hncc/web",
   "private": true,
+  "version": "0.5.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,6 +13,7 @@
     "@fontsource/overpass": "^5.3.1",
     "@fontsource/overpass-mono": "^5.2.0",
     "papaparse": "^5.7.1",
+    "qr-scanner": "^1.4.2",
     "qrcode": "^1.5.4",
     "react": "^19.2.4",
     "react-dom": "^19.2.4"
