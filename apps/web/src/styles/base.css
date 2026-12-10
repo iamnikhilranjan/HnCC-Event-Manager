@@ -610,6 +610,17 @@ button.button--danger {
   max-inline-size: 32rem;
 }
 
+.participant-profile__edit > label:not(.roster-option) {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.participant-profile__edit input:not([type="checkbox"]),
+.participant-profile__edit textarea {
+  box-sizing: border-box;
+  inline-size: 100%;
+}
+
 .participant-profile__edit textarea {
   border: 1px solid var(--line);
   padding: 0.75rem 1rem;
