@@ -315,7 +315,9 @@ export const copy = {
     reasonOptional: "Reason for the change (optional)",
     saved: "Changes saved.",
     unchanged: "Nothing changed.",
-    invalid: (field: string) => `Check ${field}.`,
+    invalid: (field: string, key?: string) => key === "contact_number" || key === "whatsapp_number"
+      ? `Check ${field}: enter a 10-digit Indian mobile number starting with 6, 7, 8 or 9, or leave it empty.`
+      : `Check ${field}.`,
     rollTaken: "Another participant in this event already has this roll number.",
     saveError: "Could not save the changes. Try again.",
     readOnly: "This event is archived and read-only.",

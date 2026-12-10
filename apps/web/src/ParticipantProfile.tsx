@@ -86,7 +86,7 @@ export function ParticipantProfile({ participantId, projectUrl, headers, onBack 
     } catch (failure) {
       if (failure instanceof ApiError && failure.message === "23505") setError(messages.rollTaken);
       else if (failure instanceof ApiError && failure.message === "22023" && failure.detail)
-        setError(messages.invalid(label(failure.detail).toLowerCase()));
+        setError(messages.invalid(label(failure.detail).toLowerCase(), failure.detail));
       else setError(messages.saveError);
     } finally {
       setBusy(false);
