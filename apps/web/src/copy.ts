@@ -7,7 +7,7 @@ export const copy = {
   aboutLink: "About these emails and privacy",
   about: {
     title: "About HnCC Event Manager",
-    intro: "HnCC Event Manager is run by the Hackathon and Coding Club (HnCC), a student club at BIT Sindri. We use it to run our campus coding events, such as Code Camp 2K26: registering participants, sending entry passes and recording attendance at the entrance.",
+    intro: "HnCC Event Manager is run by the Hackathon and Coding Club (HnCC), a student club at BIT Sindri. We use it to run our campus coding events, such as Code Camp 2K26: registering participants, sending entry passes and recording attendance at each session.",
     emailsTitle: "The emails we send",
     emails: [
       "Students register for an event themselves, through the club's registration form. Only those registrants receive email from us.",
@@ -432,7 +432,7 @@ export const copy = {
   pass: {
     title: "Event pass",
     loading: "Loading your pass…",
-    show: "Show this QR to a volunteer at the entrance.",
+    show: "Show this QR to a volunteer when your attendance is taken.",
     code: "If the QR does not scan, the volunteer can type:",
     sessions: "Sessions",
     replaced: "This pass has been replaced. Use the QR in your most recent email.",

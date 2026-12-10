@@ -76,7 +76,7 @@ const CLUB_EMAIL = "hnccbits@gmail.com";
 /** The lines the system adds under every QR email; the admin cannot remove them (CR-01 §6.5). */
 export function systemFooter(code: string, passLink: string) {
   return [
-    "Show the QR code below to a volunteer at the entrance. No app is needed: bring this email on your phone.",
+    "Show the QR code below to a volunteer when your attendance is taken. No app is needed: bring this email on your phone.",
     `If the QR does not scan, the volunteer can type this code: ${code}`,
     `Your pass is also at ${passLink}`,
     "A newer email replaces this pass. If you received more than one, use the latest; earlier QR codes stop working.",
