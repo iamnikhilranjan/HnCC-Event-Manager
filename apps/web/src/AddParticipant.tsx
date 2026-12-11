@@ -56,7 +56,7 @@ export function AddParticipant({ eventId, eventOpen, projectUrl, headers, list, 
       onAdded(result.id, result.participant_code, queued);
     } catch (failure) {
       const field = failure instanceof ApiError && failure.message === "22023" ? failure.detail : undefined;
-      setError(field && field in fields ? copy.profile.invalid(fields[field as keyof typeof fields].toLowerCase())
+      setError(field && field in fields ? copy.profile.invalid(fields[field as keyof typeof fields].toLowerCase(), field)
         : failure instanceof ApiError && failure.message === "PT409" ? messages.closed : messages.error);
     } finally {
       setBusy(false);
