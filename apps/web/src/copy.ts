@@ -376,7 +376,6 @@ export const copy = {
     reviewCount: (count: number) => `Review ${count} ${count === 1 ? "email" : "emails"}`,
     figures: { sent: "Sent", waiting: "Waiting", problems: "Failed or bounced", noQr: "Without a QR" },
     breakdown: "Breakdown by status",
-    templateTitle: "Edit the QR email text",
     count: (count: number) => `${count} ${count === 1 ? "person" : "people"}`,
     session: "Session",
     chooseSession: "Choose a session",
@@ -629,7 +628,7 @@ export const copy = {
   },
   emailTemplate: {
     title: "QR email text",
-    note: "The QR, the typed code, the pass link and a note that a newer email replaces the old QR are always added below your text.",
+    note: "Check this before sending. The QR, the typed code, the pass link and a note that a newer email replaces the old QR are always added below your text.",
     subject: "Subject",
     body: "Message",
     tokens: "You can use:",
