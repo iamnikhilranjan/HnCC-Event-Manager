@@ -1735,3 +1735,188 @@ details.profile-card[open] > summary {
   display: grid;
   gap: 0.15rem;
 }
+
+/* Certificates: upload, layout editor, preview, verification page. */
+.cert-upload input[type="file"] {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+}
+
+.cert-upload__button {
+  display: inline-block;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.6rem 1.2rem;
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.cert-upload:focus-within .cert-upload__button {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+.cert-upload.is-disabled .cert-upload__button {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.cert-designer {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
+  gap: 2rem;
+  align-items: start;
+  margin-block: 1rem;
+}
+
+.cert-designer__page {
+  position: relative;
+  inline-size: 100%;
+  border: 1px solid var(--line-soft);
+  touch-action: none;
+  user-select: none;
+}
+
+.cert-designer__page > img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: fill;
+}
+
+.cert-designer__box {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px dashed rgb(0 0 0 / 55%);
+  background: rgb(152 232 252 / 22%);
+  color: #000000;
+  font-size: 0.7rem;
+  line-height: 1.2;
+  text-align: center;
+  cursor: move;
+}
+
+.cert-designer__box.is-selected {
+  border: 2px solid #0a6c85;
+  background: rgb(152 232 252 / 38%);
+}
+
+.cert-designer__box > span {
+  padding: 0 0.25rem;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.cert-designer__handle {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  inline-size: 0.8rem;
+  block-size: 0.8rem;
+  background: #0a6c85;
+  cursor: nwse-resize;
+}
+
+.cert-designer__panel {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.cert-designer__fields {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.cert-designer__fields legend h4 {
+  margin: 0 0 0.25rem;
+}
+
+.cert-designer__fields > label:not(.roster-option),
+.cert-designer__row > label {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.cert-designer__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  gap: 0.75rem;
+}
+
+.cert-designer__fields textarea,
+.cert-designer__fields input[type="number"] {
+  box-sizing: border-box;
+  inline-size: 100%;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.cert-designer__fields input[type="color"] {
+  inline-size: 100%;
+  block-size: 2.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+
+.cert-preview {
+  margin-block-start: 1.5rem;
+}
+
+.cert-preview img {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 60rem;
+  border: 1px solid var(--line-soft);
+}
+
+.cert-preview__flags {
+  color: var(--warn);
+}
+
+.certificates__error {
+  color: var(--warn);
+}
+
+.verify {
+  max-inline-size: 36rem;
+}
+
+.verify__result {
+  margin-block-start: 2rem;
+}
+
+.event-shell .verify__status {
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.event-shell .verify__status.is-valid {
+  color: var(--ok);
+}
+
+.event-shell .verify__status.is-revoked,
+.event-shell .verify__status.is-superseded {
+  color: var(--error);
+}
+
+@media (max-width: 60rem) {
+  .cert-designer {
+    grid-template-columns: 1fr;
+  }
+}

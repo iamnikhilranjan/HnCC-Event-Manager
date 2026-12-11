@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { copy } from "./copy";
 import { SendQr } from "./SendQr";
 import { Announcement } from "./Announcement";
-import { Certificates } from "./Certificates";
+// pdf-lib, fontkit and PDF.js load only when Certificates is opened.
+const Certificates = lazy(() => import("./Certificates").then((module) => ({ default: module.Certificates })));
 
 type Kind = "qr" | "announcement" | "certificates";
 
@@ -31,8 +32,10 @@ export function SendEmail({ eventId, event, projectUrl, headers }: {
           <Announcement key={starter ?? "blank"} eventId={eventId} starter={starter} projectUrl={projectUrl} headers={headers} />
         )}
         {kind === "certificates" && (
-          <Certificates eventId={eventId} projectUrl={projectUrl} headers={headers}
-            onRemind={() => { setStarter("lowAttendance"); setKind("announcement"); }} />
+          <Suspense fallback={<p role="status">{copy.certificates.loading}</p>}>
+            <Certificates eventId={eventId} projectUrl={projectUrl} headers={headers}
+              onRemind={() => { setStarter("lowAttendance"); setKind("announcement"); }} />
+          </Suspense>
         )}
       </div>
     </section>
