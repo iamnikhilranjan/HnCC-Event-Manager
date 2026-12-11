@@ -4,6 +4,8 @@
 //   { action: "invite", email, fullName, role } invite an admin or volunteer with no event (M6)
 //   { action: "set_active", profileId, active, reason } deactivate / reactivate; also bans or unbans
 //     the Auth user so refresh tokens stop working, not only the next RPC
+//   { action: "send_link", profileId }        email a fresh link to set a password: the invitation
+//     again if it was never accepted, otherwise a password reset link (forgotten password)
 const projectUrl = Deno.env.get("SUPABASE_URL");
 const publicKey = Deno.env.get("SUPABASE_ANON_KEY");
 const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -66,6 +68,23 @@ Deno.serve(async (request) => {
         method: "PUT", headers: adminHeaders, body: JSON.stringify({ ban_duration: active ? "none" : "876000h" }),
       });
       return banned.ok ? reply(200, active ? "reactivated" : "deactivated") : reply(502, "ban_failed");
+    }
+
+    if (body.action === "send_link") {
+      const { profileId } = body;
+      if (typeof profileId !== "string" || !uuidPattern.test(profileId)) return reply(400, "invalid");
+      const response = await rpc("admin_staff_access_link", { p_profile_id: profileId });
+      if (!response.ok) return reply(denied(response.status), response.status === 400 ? "invalid" : "forbidden");
+      const link: { result?: string; email?: string; kind?: string } = await response.json();
+      if (link.result === "recent") return reply(200, "recent");
+      if (link.result === "inactive" || link.result === "self") return reply(409, link.result);
+      if (link.result !== "ok" || !validEmail(link.email)) return reply(502, "unavailable");
+      // Invite again for an unaccepted invitation (Auth resends it); otherwise the recovery email.
+      const sent = await fetch(new URL(link.kind === "invite" ? "/auth/v1/invite" : "/auth/v1/recover", projectUrl), {
+        method: "POST", headers: adminHeaders, body: JSON.stringify({ email: link.email }),
+      });
+      if (sent.status === 429) return reply(200, "recent");
+      return sent.ok ? reply(200, link.kind === "invite" ? "invite_sent" : "reset_sent") : reply(502, "email_failed");
     }
 
     let provision: () => Promise<Response>;

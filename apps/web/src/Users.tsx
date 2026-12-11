@@ -8,9 +8,9 @@ type Staff = {
   id: string; full_name: string; role: "admin" | "volunteer"; active: boolean; email: string | null;
   last_sign_in_at: string | null; confirmed: boolean; is_me: boolean; events: string[];
 };
-type Pending = { kind: "deactivate" | "reactivate" | "role"; person: Staff };
+type Pending = { kind: "deactivate" | "reactivate" | "role" | "link"; person: Staff };
 
-/** Users screen (plan §12.1 screen 11): invite, deactivate or reactivate, change role. */
+/** Users screen (plan §12.1 screen 11): invite, deactivate or reactivate, change role, send a password link. */
 export function Users({ projectUrl, headers }: { projectUrl: string; headers: HeadersInit }) {
   const [staff, setStaff] = useState<Staff[]>();
   const [failed, setFailed] = useState(false);
@@ -78,7 +78,17 @@ export function Users({ projectUrl, headers }: { projectUrl: string; headers: He
     const reason = String(values.get("reason") ?? "").trim();
     start();
     try {
-      if (pending.kind === "role") {
+      if (pending.kind === "link") {
+        const result = await callFunction({ action: "send_link", profileId: pending.person.id });
+        if (result === "reset_sent" || result === "invite_sent" || result === "recent") {
+          setNotice(result === "recent" ? messages.linkRecent(pending.person.full_name)
+            : result === "invite_sent" ? messages.inviteResent(pending.person.email ?? pending.person.full_name)
+            : messages.resetSent(pending.person.email ?? pending.person.full_name));
+          setPending(undefined);
+        } else {
+          setError(result === "inactive" ? messages.linkInactive : result === "email_failed" ? messages.linkEmailFailed : messages.linkFailed);
+        }
+      } else if (pending.kind === "role") {
         await eventRequest<boolean>(projectUrl, headers, "rpc/admin_set_staff_role", {
           p_profile_id: pending.person.id, p_role: values.get("role"), p_reason: reason,
         });
@@ -130,10 +140,12 @@ export function Users({ projectUrl, headers }: { projectUrl: string; headers: He
 
       {pending && (
         <form className="invite__form event-create" onSubmit={apply}>
-          <h4>{pending.kind === "deactivate" ? messages.deactivateTitle(pending.person.full_name)
+          <h4>{pending.kind === "link" ? messages.linkTitle(pending.person.full_name, pending.person.confirmed)
+            : pending.kind === "deactivate" ? messages.deactivateTitle(pending.person.full_name)
             : pending.kind === "reactivate" ? messages.reactivateTitle(pending.person.full_name)
             : messages.roleTitle(pending.person.full_name)}</h4>
           {pending.kind === "deactivate" && <p>{messages.deactivateNote}</p>}
+          {pending.kind === "link" && <p>{messages.linkNote(pending.person.email ?? "", pending.person.confirmed)}</p>}
           {pending.kind === "role" && (
             <>
               <p>{messages.roleNote}</p>
@@ -145,11 +157,14 @@ export function Users({ projectUrl, headers }: { projectUrl: string; headers: He
               </label>
             </>
           )}
-          <label>{pending.kind === "reactivate" ? messages.reasonOptional : messages.reason}
-            <input name="reason" maxLength={500} required={pending.kind !== "reactivate"} disabled={busy} /></label>
+          {pending.kind !== "link" && (
+            <label>{pending.kind === "reactivate" ? messages.reasonOptional : messages.reason}
+              <input name="reason" maxLength={500} required={pending.kind !== "reactivate"} disabled={busy} /></label>
+          )}
           <div className="mfa__actions">
             <button type="submit" className={pending.kind === "deactivate" ? "button--danger" : undefined} disabled={busy}>
-              {busy ? messages.saving : pending.kind === "deactivate" ? messages.deactivate : pending.kind === "reactivate" ? messages.reactivate : messages.save}
+              {busy ? (pending.kind === "link" ? messages.linkSending : messages.saving)
+                : pending.kind === "link" ? messages.linkSend(pending.person.confirmed) : pending.kind === "deactivate" ? messages.deactivate : pending.kind === "reactivate" ? messages.reactivate : messages.save}
             </button>
             <button type="button" className="mfa__secondary" disabled={busy} onClick={() => { setPending(undefined); setError(""); }}>{messages.cancel}</button>
           </div>
@@ -179,6 +194,9 @@ export function Users({ projectUrl, headers }: { projectUrl: string; headers: He
                     <button type="button" className="participants__link" disabled={busy}
                       onClick={() => { setInviting(false); setError(""); setPending({ kind: person.active ? "deactivate" : "reactivate", person }); }}>
                       {person.active ? messages.deactivate : messages.reactivate}</button>
+                    {person.active && <button type="button" className="participants__link" disabled={busy}
+                      onClick={() => { setInviting(false); setError(""); setNotice(""); setPending({ kind: "link", person }); }}>
+                      {person.confirmed ? messages.resetPassword : messages.resendInvite}</button>}
                     {person.active && <button type="button" className="participants__link" disabled={busy}
                       onClick={() => { setInviting(false); setError(""); setPending({ kind: "role", person }); }}>{messages.changeRole}</button>}
                   </>
