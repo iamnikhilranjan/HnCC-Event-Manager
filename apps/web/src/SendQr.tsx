@@ -166,6 +166,11 @@ export function SendQr({ eventId, event, projectUrl, headers }: {
         </div>
       )}
 
+      {/* Always visible: admins read the text before choosing who gets it. */}
+      <div className="send-qr__template">
+        <EmailTemplate eventId={eventId} event={event} editable={counts.event_status === "draft" || open} projectUrl={projectUrl} headers={headers} />
+      </div>
+
       {!open ? <p role="status">{messages.notOpen}</p> : (
         <>
           {allClear && <p className="send-qr__clear" role="status">{messages.allClear}</p>}
@@ -236,10 +241,6 @@ export function SendQr({ eventId, event, projectUrl, headers }: {
       {notice && <p role="status">{notice}</p>}
       {!total && <p>{messages.emptyQueue}</p>}
 
-      <details className="profile-card send-qr__template">
-        <summary>{messages.templateTitle}</summary>
-        <EmailTemplate eventId={eventId} event={event} editable={counts.event_status === "draft" || open} projectUrl={projectUrl} headers={headers} />
-      </details>
     </section>
   );
 }

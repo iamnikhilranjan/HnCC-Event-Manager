@@ -1580,11 +1580,9 @@ details.profile-card[open] > summary {
 }
 
 .send-qr__template {
-  margin-block-start: 2rem;
-}
-
-.send-qr__template .email-template {
-  margin-block-start: 1rem;
+  margin-block: 2rem;
+  padding-block-end: 2rem;
+  border-block-end: 1px solid var(--line-soft);
 }
 
 .sign-in__forgot {
