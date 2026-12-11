@@ -484,6 +484,7 @@ export const copy = {
     title: "Certificates",
     loading: "Loading…",
     loadError: "Could not load certificates. Try again.",
+    notDeployed: "Certificates are not set up on the server yet. Apply the latest database migration, then reload.",
     error: "Something went wrong. Try again.",
     stale: "Things changed while you were looking. Check the numbers and try again.",
     disabled: "Certificates are turned off for this event. Turn them on in Event settings.",

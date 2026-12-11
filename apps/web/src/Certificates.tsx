@@ -34,7 +34,7 @@ export function Certificates({ eventId, projectUrl, headers, onRemind }: {
 }) {
   const [overview, setOverview] = useState<Overview>();
   const [rows, setRows] = useState<Row[]>();
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState("");
   const [template, setTemplate] = useState<Template>();
   const [background, setBackground] = useState("");
   const [aspect, setAspect] = useState(1.414);
@@ -62,8 +62,9 @@ export function Certificates({ eventId, projectUrl, headers, onRemind }: {
       setOverview(next);
       setRows(list);
       return next;
-    } catch {
-      setFailed(true);
+    } catch (failure) {
+      // PGRST202: the certificate functions are not on the server yet (migration not deployed).
+      setFailed(failure instanceof ApiError && failure.message === "PGRST202" ? messages.notDeployed : messages.loadError);
     }
   }, [eventId, headers, projectUrl]);
 
@@ -105,7 +106,7 @@ export function Certificates({ eventId, projectUrl, headers, onRemind }: {
     }
   }, [load]);
 
-  if (failed) return <p role="alert">{messages.loadError}</p>;
+  if (failed) return <p role="alert">{failed}</p>;
   if (!overview || !rows) return <p role="status">{messages.loading}</p>;
   if (!overview.enabled) return <p>{messages.disabled}</p>;
 

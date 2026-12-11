@@ -213,14 +213,16 @@ export function EventVolunteers({ projectUrl, headers, admin }: {
 
   const archived = currentEvent?.status === "archived";
   const tabs: [Section, string][] = currentEvent ? ([
+    // Left to right in the order the event runs: import, review, send passes, scan, attendance,
+    // certificates, reports. Settings last.
     ["dashboard", copy.nav.dashboard],
+    ["import", copy.csv.title],
     ["participants", copy.participants.title],
     ["send", copy.sendEmail.title],
-    ["certificates", copy.certificates.title],
     ["scan", copy.scanner.title],
     ["attendance", copy.nav.attendance],
+    ["certificates", copy.certificates.title],
     ["reports", copy.nav.reports],
-    ["import", copy.csv.title],
     ["settings", copy.csv.settings],
   ] as [Section, string][]).filter(([id]) => archived ? ["dashboard", "attendance", "reports"].includes(id)
     : id !== "scan" || currentEvent.status === "open") : [];
