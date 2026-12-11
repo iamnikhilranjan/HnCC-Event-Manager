@@ -288,7 +288,7 @@ export function Announcement({ eventId, starter, projectUrl, headers }: {
             const failed = (item.states.failed ?? 0) + (item.states.bounced ?? 0);
             const waiting = (item.states.queued ?? 0) + (item.states.sending ?? 0);
             return (
-              <li key={item.id} className="profile-card">
+              <li key={item.id}>
                 <strong>{item.subject}</strong>
                 <span className="participant-profile__muted">{when(item.created_at)} · {copy.profile.by(item.by)}</span>
                 <span>{messages.progress(sent, item.recipients, waiting, failed)}</span>

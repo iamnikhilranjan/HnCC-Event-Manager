@@ -413,11 +413,6 @@ export const copy = {
   sendEmail: {
     title: "Send email",
     kinds: { qr: "QR passes", announcement: "Announcement", certificates: "Certificates" },
-    kindNotes: {
-      qr: "Each participant's entry QR",
-      announcement: "A message to everyone, a session, or by attendance",
-      certificates: "Eligibility now; design, preview and send next",
-    },
   },
   announcement: {
     title: "Announcement",

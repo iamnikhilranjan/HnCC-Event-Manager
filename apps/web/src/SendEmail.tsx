@@ -18,17 +18,14 @@ export function SendEmail({ eventId, event, projectUrl, headers }: {
   return (
     <section className="participants send-email" aria-labelledby="send-email-heading">
       <h4 id="send-email-heading">{copy.sendEmail.title}</h4>
-      <div className="send-email__kinds" role="tablist" aria-label={copy.sendEmail.title}>
+      <nav className="invite__form mfa__actions event-roster__form event-tabs send-email__kinds" aria-label={copy.sendEmail.title}>
         {(Object.keys(copy.sendEmail.kinds) as Kind[]).map((id) => (
-          <button key={id} type="button" role="tab" aria-selected={kind === id}
-            className={`send-email__kind${kind === id ? " is-selected" : ""}`}
-            onClick={() => { setKind(id); setStarter(undefined); }}>
-            <strong>{copy.sendEmail.kinds[id]}</strong>
-            <small>{copy.sendEmail.kindNotes[id]}</small>
-          </button>
+          <button key={id} type="button" aria-current={kind === id ? "page" : undefined}
+            className={kind === id ? undefined : "mfa__secondary"}
+            onClick={() => { setKind(id); setStarter(undefined); }}>{copy.sendEmail.kinds[id]}</button>
         ))}
-      </div>
-      <div role="tabpanel">
+      </nav>
+      <div>
         {kind === "qr" && <SendQr eventId={eventId} event={event} projectUrl={projectUrl} headers={headers} />}
         {kind === "announcement" && (
           <Announcement key={starter ?? "blank"} eventId={eventId} starter={starter} projectUrl={projectUrl} headers={headers} />
