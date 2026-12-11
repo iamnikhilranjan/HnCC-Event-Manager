@@ -56,11 +56,14 @@ export function ProfileEmail({ participantId, eventId, eventOpen, email, timezon
 
   if (!state) return error ? <p role="alert">{error}</p> : null;
   const blocked = preview?.skipped[0]?.reason;
+  const latest = state.jobs[0];
   const hasQr = !!state.qr || state.jobs.some((job) => job.kind === "qr_pass" && ["sent", "delivered", "queued", "sending"].includes(job.state));
   return (
     <section className="participant-profile__email" aria-labelledby="profile-email-heading">
       <h4 id="profile-email-heading">{messages.title}</h4>
-      <p>{state.qr ? messages.qr(state.qr.version, when(state.qr.issued_at)) : messages.noQr}</p>
+      <p className={`participant-profile__qr ${state.qr ? "has-qr" : ""}`}>
+        {state.qr ? messages.qr(state.qr.version, when(state.qr.issued_at)) : messages.noQr}</p>
+      {latest && <p className="participant-profile__muted">{messages.latest(copy.sendQr.states[latest.state] ?? latest.state, latest.to, when(latest.created_at))}</p>}
       {!eventOpen ? <p className="participant-profile__muted">{messages.notOpen}</p>
         : blocked ? <p>{messages.blocked[blocked] ?? blocked}</p>
         : !confirming && (
@@ -80,8 +83,8 @@ export function ProfileEmail({ participantId, eventId, eventOpen, email, timezon
       {error && <p role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}
       {!!state.jobs.length && (
-        <>
-          <h5>{messages.history}</h5>
+        <details className="participant-profile__email-log">
+          <summary>{messages.historyCount(state.jobs.length)}</summary>
           <ul className="participant-profile__history">
             {state.jobs.map((job) => (
               <li key={job.created_at}>
@@ -91,7 +94,7 @@ export function ProfileEmail({ participantId, eventId, eventOpen, email, timezon
               </li>
             ))}
           </ul>
-        </>
+        </details>
       )}
     </section>
   );

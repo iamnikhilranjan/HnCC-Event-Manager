@@ -91,7 +91,12 @@ export function Invite({ invitation }: { invitation: Invitation }) {
     <section className="invite">
       <h1>{messages.title}</h1>
       {state === "expired" && <p role="alert">{messages.expired}</p>}
-      {state === "complete" && <p role="status">{messages.success}</p>}
+      {state === "complete" && (
+        <>
+          <p role="status">{messages.success}</p>
+          <p><a className="invite__sign-in" href="/">{messages.signIn}</a></p>
+        </>
+      )}
       {(state === "ready" || state === "saving") && (
         <form className="invite__form" onSubmit={accept}>
           <label htmlFor="invite-password">{messages.password}</label>

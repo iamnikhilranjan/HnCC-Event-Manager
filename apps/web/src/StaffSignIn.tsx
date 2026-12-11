@@ -177,6 +177,7 @@ export function StaffSignIn({ hero }: { hero?: ReactNode } = {}) {
             <button type="button" onClick={() => void restore()}>{messages.tryRestore}</button>
           )}
           <button disabled={busy}>{busy ? messages.signingIn : messages.signIn}</button>
+          <small className="sign-in__forgot">{messages.forgot}</small>
         </form>
       )}
     </section>

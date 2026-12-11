@@ -117,41 +117,43 @@ export function ParticipantProfile({ participantId, projectUrl, headers, onBack 
 
   const actions = (Object.keys(appliesTo) as Action[]).filter((candidate) => appliesTo[candidate].includes(participant.status)
     && (candidate !== "approve" || event.status === "open"));
-  const details: [string, string][] = [
-    [messages.fields.participant_code, participant.participant_code],
-    [messages.fields.status, list.statuses[participant.status]],
-    ...(participant.approved_at ? [[messages.fields.approved,
-      messages.approvedBy(format.format(new Date(participant.approved_at)), participant.approved_by_name)] as [string, string]] : []),
+  const contact: [string, string][] = [
     [messages.fields.email, participant.email],
-    [messages.fields.roll_no, show(participant.roll_no)],
-    [messages.fields.branch, show(participant.branch)],
     [messages.fields.contact_number, show(participant.contact_number)],
     [messages.fields.whatsapp_number, show(participant.whatsapp_number)],
-    [messages.fields.sessions, show(profile.sessions.map(({ name }) => name))],
+    [messages.fields.roll_no, show(participant.roll_no)],
+    [messages.fields.branch, show(participant.branch)],
     [messages.fields.certificate_name, participant.certificate_name ?? participant.name],
     ...profile.extra_fields.map(({ key, label: extraLabel }) => [extraLabel, show(participant.extra[key])] as [string, string]),
+  ];
+  const registration: [string, string][] = [
+    [messages.fields.sessions, show(profile.sessions.map(({ name }) => name))],
     [messages.fields.registered_at, participant.registered_at ? format.format(new Date(participant.registered_at)) : messages.none],
     [messages.fields.source, participant.source === "manual" ? messages.sources.manual : messages.sources.csv(participant.import_filename)],
+    ...(participant.approved_at ? [[messages.fields.approved,
+      messages.approvedBy(format.format(new Date(participant.approved_at)), participant.approved_by_name)] as [string, string]] : []),
     [messages.fields.feedback, show(participant.feedback)],
   ];
+  const detailList = (rows: [string, string][]) => (
+    <dl className="participant-profile__details">
+      {rows.map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}
+    </dl>
+  );
 
   return (
     <section className="participants participant-profile" aria-labelledby="profile-heading">
       <button type="button" className="participants__link" onClick={onBack}>{messages.back}</button>
-      <h4 id="profile-heading" className="participant-profile__name">{participant.name}</h4>
-      <p className="mono">{participant.participant_code} · {event.name}</p>
-
-      {!editing && (
-        <dl className="participant-profile__details">
-          {details.map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}
-        </dl>
-      )}
-      <ProfileAttendance key={participant.status} participantId={participant.id} approved={participant.status === "approved"}
-        editable={event.status === "open" || event.status === "closed"} timezone={event.timezone}
-        projectUrl={projectUrl} headers={headers} />
-
-      {readOnly ? <p>{messages.readOnly}</p> : !editing && (
-        <div className="invite__form mfa__actions">
+      <header className="participant-profile__head">
+        <div>
+          <h4 id="profile-heading" className="participant-profile__name">{participant.name}</h4>
+          <p className="participant-profile__meta">
+            <span className={`status-chip status-chip--${participant.status}`}>{list.statuses[participant.status]}</span>
+            <span className="mono">{participant.participant_code}</span>
+            {profile.sessions.map(({ id, name }) => <span key={id} className="session-chip">{name}</span>)}
+          </p>
+        </div>
+        {readOnly ? <p>{messages.readOnly}</p> : !editing && (
+        <div className="invite__form mfa__actions participant-profile__actions">
           <button type="button" className="mfa__secondary" onClick={() => { setEditing(true); setAction(undefined); setNotice(""); }}>{messages.edit}</button>
           {open && actions.map((candidate) => (
             <button key={candidate} type="button" aria-pressed={action === candidate}
@@ -159,7 +161,8 @@ export function ParticipantProfile({ participantId, projectUrl, headers, onBack 
               onClick={() => { setAction(candidate); setError(""); setNotice(""); }}>{list.actions[candidate]}</button>
           ))}
         </div>
-      )}
+        )}
+      </header>
 
       {action && (
         <form className="invite__form event-create" onSubmit={changeStatus}>
@@ -211,11 +214,33 @@ export function ParticipantProfile({ participantId, projectUrl, headers, onBack 
       {error && <p role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}
 
-      <ProfileEmail key={`${participant.status}:${participant.email}`} participantId={participant.id} eventId={event.id}
-        eventOpen={event.status === "open"} email={participant.email} timezone={event.timezone}
-        projectUrl={projectUrl} headers={headers} />
+      <div className="profile-grid">
+        <div className="profile-card">
+          <ProfileAttendance key={participant.status} participantId={participant.id} approved={participant.status === "approved"}
+            editable={event.status === "open" || event.status === "closed"} timezone={event.timezone}
+            projectUrl={projectUrl} headers={headers} />
+        </div>
+        <div className="profile-card">
+          <ProfileEmail key={`${participant.status}:${participant.email}`} participantId={participant.id} eventId={event.id}
+            eventOpen={event.status === "open"} email={participant.email} timezone={event.timezone}
+            projectUrl={projectUrl} headers={headers} />
+        </div>
+        {!editing && (
+          <>
+            <section className="profile-card" aria-labelledby="profile-contact-heading">
+              <h4 id="profile-contact-heading">{messages.contact}</h4>
+              {detailList(contact)}
+            </section>
+            <section className="profile-card" aria-labelledby="profile-registration-heading">
+              <h4 id="profile-registration-heading">{messages.registration}</h4>
+              {detailList(registration)}
+            </section>
+          </>
+        )}
+      </div>
 
-      <h4>{messages.history}</h4>
+      <details className="profile-card participant-profile__history-card">
+        <summary><h4>{messages.historyCount(profile.history.length)}</h4></summary>
       {!profile.history.length ? <p>{messages.noHistory}</p> : (
         <ol className="participant-profile__history">
           {profile.history.map((entry, index) => (
@@ -238,6 +263,7 @@ export function ParticipantProfile({ participantId, projectUrl, headers, onBack 
           ))}
         </ol>
       )}
+      </details>
     </section>
   );
 }
