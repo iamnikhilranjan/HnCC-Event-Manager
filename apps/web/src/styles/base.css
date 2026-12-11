@@ -1617,3 +1617,155 @@ details.profile-card[open] > summary {
     grid-template-columns: 1fr;
   }
 }
+
+/* Send email: kind switcher, announcements, certificates. */
+.send-email__kinds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.75rem;
+  margin-block: 1rem 1.5rem;
+}
+
+button.send-email__kind {
+  display: grid;
+  gap: 0.25rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+button.send-email__kind:hover {
+  background: var(--surface-hover);
+}
+
+button.send-email__kind.is-selected {
+  border-color: var(--cyan);
+  box-shadow: inset 0 0 0 1px var(--cyan);
+}
+
+.send-email__kind small {
+  color: var(--text-muted);
+}
+
+.announcement__compose {
+  display: grid;
+  gap: 1rem;
+}
+
+.announcement__compose .profile-card > label,
+.announcement__group > label:not(.roster-option) {
+  display: grid;
+  gap: 0.5rem;
+  margin-block-start: 0.75rem;
+}
+
+.announcement__compose input:not([type="checkbox"]),
+.announcement__compose textarea {
+  box-sizing: border-box;
+  inline-size: 100%;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding: 0.65rem 0.9rem;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.announcement__compose textarea {
+  resize: vertical;
+}
+
+.announcement__compose input[type="number"] {
+  max-inline-size: 8rem;
+}
+
+.announcement__starters,
+.announcement__tokens {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-block: 0.75rem;
+  color: var(--text-muted);
+}
+
+.announcement__starters button,
+.announcement__tokens button {
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.announcement__starters button:hover:not(:disabled),
+.announcement__tokens button:hover:not(:disabled) {
+  border-color: var(--cyan);
+}
+
+.announcement__audience {
+  margin: 0;
+}
+
+.announcement__audience legend {
+  float: left;
+  inline-size: 100%;
+  padding: 0;
+}
+
+.announcement__audience legend h4 {
+  margin: 0 0 0.5rem;
+}
+
+.announcement__group {
+  display: grid;
+  gap: 0.25rem;
+  margin-block-start: 1rem;
+  max-inline-size: 30rem;
+}
+
+.announcement__confirm {
+  display: grid;
+  gap: 0.75rem;
+  max-inline-size: none;
+  margin-block: 1rem;
+}
+
+.announcement__confirm > label {
+  max-inline-size: 25rem;
+}
+
+.announcement > h4 {
+  margin-block: 2rem 0.75rem;
+}
+
+.announcement__sent {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.announcement__sent li {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.certificates {
+  display: grid;
+  gap: 1rem;
+}
+
+.certificates__steps {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.certificates__steps li {
+  display: grid;
+  gap: 0.15rem;
+}

@@ -133,7 +133,7 @@ export function SendQr({ eventId, event, projectUrl, headers }: {
 
   return (
     <section className="participants send-qr" aria-labelledby="send-qr-heading">
-      <h4 id="send-qr-heading">{messages.title}</h4>
+      <h4 id="send-qr-heading" className="visually-hidden">{messages.title}</h4>
       {counts.sandbox && <p className="send-qr__banner" role="note">{messages.sandbox}</p>}
       <p>{messages.intro}</p>
 

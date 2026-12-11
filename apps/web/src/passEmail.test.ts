@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   buildPassMessage, dateRange, formatPassCode, renderTemplate, unknownTokens, type PassEmailData,
+  ANNOUNCEMENT_TOKENS, announcementFooter, buildTextMessage, renderAnnouncement,
 } from "../../../packages/shared/passEmail";
 
 const data: PassEmailData = {
@@ -88,5 +89,35 @@ describe("qr png", () => {
     const raw = inflateSync(png.subarray(41, 41 + idatLength));
     const pixel = (x: number, y: number) => raw[y * 81 + 1 + x];
     expect([pixel(5, 5), pixel(25, 25), pixel(45, 25), pixel(45, 45)]).toEqual([255, 0, 255, 0]);
+  });
+});
+
+describe("announcements", () => {
+  const data = {
+    name: "Asha Rao", participantCode: "CC26-0001", sessions: ["C++", "Python"], extra: {},
+    eventName: "CodeCamp 5.0", venue: null, startDate: "2026-12-10", endDate: "2026-12-15", dailyTime: null,
+    attendance: { days_attended: 1, days_so_far: 2, total_days: 6, certificate_days: 4,
+      days: [{ day_no: 1, present: true }, { day_no: 2, present: false }] },
+  };
+
+  test("fills attendance tokens and drops lines whose tokens are all empty", () => {
+    const text = renderAnnouncement("Hi {{name}}\n{{days_attended}} of {{days_so_far}} ({{attendance_percent}})\n{{attendance_days}}\nVenue: {{venue}}\nNeed {{certificate_days}} of {{total_days}}", data);
+    expect(text).toBe("Hi Asha Rao\n1 of 2 (50%)\nDay 1: Present\nDay 2: Absent\nNeed 4 of 6");
+  });
+
+  test("knows its own tokens and rejects typos", () => {
+    expect(unknownTokens("{{days_attended}} {{attendance_days}} {{nmae}}", [], ANNOUNCEMENT_TOKENS)).toEqual(["nmae"]);
+    expect(unknownTokens("{{pass_link}}", [], ANNOUNCEMENT_TOKENS)).toEqual(["pass_link"]);
+  });
+
+  test("builds a text and HTML email with the footer and escaped content", () => {
+    const raw = buildTextMessage({
+      from: { name: "HnCC", email: "events@example.com" }, to: "asha@example.com", subject: "Update <1>",
+      body: "Hi <b>Asha</b>", footer: announcementFooter("https://events.hnccbits.com"), boundary: "x",
+    });
+    expect(raw).toContain("Content-Type: multipart/alternative");
+    const parts = [...raw.matchAll(/base64\r\n\r\n([\s\S]*?)\r\n--/g)].map(([, body]) => atob(body.replace(/\r\n/g, "")));
+    expect(parts[0]).toContain("https://events.hnccbits.com/about");
+    expect(parts[1]).toContain("Hi &lt;b&gt;Asha&lt;/b&gt;");
   });
 });
