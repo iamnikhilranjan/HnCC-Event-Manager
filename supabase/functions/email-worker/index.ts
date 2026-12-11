@@ -48,6 +48,7 @@ type Job = {
   };
   template: { subject: string; body: string } | null;
   attendance: AttendanceSummary | null;
+  certificate: { ref_no: string; file_path: string | null; name: string } | null;
 };
 type Outcome = { outcome: "sent" | "retry" | "rejected" | "failed"; messageId?: string; error?: string; stop?: boolean };
 
@@ -69,6 +70,32 @@ async function rpc<T>(name: string, body: object, authorization = `Bearer ${serv
 }
 
 async function render(job: Job) {
+  if (job.kind === "certificate") {
+    if (!job.certificate?.file_path) throw new Error("Certificate file is missing");
+    const file = await fetch(new URL(`/storage/v1/object/certificates/${job.certificate.file_path}`, projectUrl), {
+      headers: { apikey: serviceKey!, Authorization: `Bearer ${serviceKey}` },
+    });
+    if (!file.ok) throw new Error(`Certificate download failed with ${file.status}`);
+    const verifyLink = `${appOrigin}/verify/${job.certificate.ref_no}`;
+    const extra = Object.fromEntries(Object.entries(job.participant.extra ?? {}).map(([key, value]) => [key, String(value ?? "")]));
+    const data = {
+      name: job.certificate.name, participantCode: job.participant.participant_code, sessions: job.participant.sessions,
+      extra, eventName: job.event.name, venue: job.event.venue, startDate: job.event.start_date,
+      endDate: job.event.end_date, dailyTime: job.event.daily_time, passLink: verifyLink,
+    };
+    const template = job.template ?? { subject: "Your certificate for {{event_name}}", body: "Hi {{name}},\n\nYour certificate for {{event_name}} is attached." };
+    const safeName = job.certificate.name.replace(/[^A-Za-z0-9 .-]+/g, "").trim().replace(/\s+/g, "-") || "certificate";
+    return buildTextMessage({
+      from: { name: job.event.sender_name ?? "Hackathon and Coding Club", email: sender! },
+      replyTo: job.event.reply_to, to: job.to,
+      subject: renderTemplate(template.subject, data),
+      body: `${renderTemplate(template.body, data)}\n\nReference number: ${job.certificate.ref_no}\nAnyone can check it is genuine at ${verifyLink}`,
+      footer: announcementFooter(appOrigin),
+      attachments: [{ filename: `${safeName}-${job.certificate.ref_no}.pdf`, contentType: "application/pdf",
+        bytes: new Uint8Array(await file.arrayBuffer()) }],
+      headers: configSet && transport === "ses" ? { "X-SES-CONFIGURATION-SET": configSet } : undefined,
+    });
+  }
   if (job.kind === "other") {
     if (!job.template || !job.attendance) throw new Error("Announcement text is missing");
     const extra = Object.fromEntries(Object.entries(job.participant.extra ?? {}).map(([key, value]) => [key, String(value ?? "")]));
@@ -163,8 +190,12 @@ async function sendSmtp(to: string, raw: string): Promise<Outcome> {
     }
     return reply.trim().split("\r\n").at(-1)!;
   };
+  // A single write can be partial (large messages with attachments), so write until all bytes are sent.
+  const writeAll = async (bytes: Uint8Array) => {
+    for (let offset = 0; offset < bytes.length;) offset += await connection.write(bytes.subarray(offset));
+  };
   const step = async (stage: string, line: string | null, expected: string) => {
-    if (line !== null) await connection.write(encoder.encode(`${line}\r\n`));
+    if (line !== null) await writeAll(encoder.encode(`${line}\r\n`));
     const last = await readReply();
     if (!last.startsWith(expected)) throw new SmtpError(stage, last.slice(0, 3), `SMTP ${stage}: ${last}`);
     return last;

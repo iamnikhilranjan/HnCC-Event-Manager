@@ -233,11 +233,14 @@ export type TextMessage = {
   footer: string;
   headers?: Record<string, string>;
   boundary?: string;
+  attachments?: { filename: string; contentType: string; bytes: Uint8Array }[];
 };
 
-/** multipart/alternative[text, html] with the footer under the admin's text. */
+/** multipart/alternative[text, html] with the footer under the text; wrapped in multipart/mixed with attachments. */
 export function buildTextMessage(message: TextMessage) {
-  const alternative = `=_a${message.boundary ?? crypto.randomUUID().replace(/-/g, "")}`;
+  const seed = message.boundary ?? crypto.randomUUID().replace(/-/g, "");
+  const alternative = `=_a${seed}`, mixed = `=_m${seed}`;
+  const attachments = message.attachments ?? [];
   const text = `${message.body}\n\n${message.footer}\n`;
   const paragraphs = message.body.split(/\n{2,}/).map((paragraph) =>
     `<p style="margin:0 0 16px">${escapeHtml(paragraph).replace(/\n/g, "<br>")}</p>`).join("");
@@ -254,6 +257,7 @@ export function buildTextMessage(message: TextMessage) {
     `Subject: ${header(message.subject.replace(/[\r\n]+/g, " "))}`,
     "MIME-Version: 1.0",
     ...extra,
+    ...(attachments.length ? [`Content-Type: multipart/mixed; boundary="${mixed}"`, "", `--${mixed}`] : []),
     `Content-Type: multipart/alternative; boundary="${alternative}"`,
     "",
     `--${alternative}`,
@@ -267,6 +271,12 @@ export function buildTextMessage(message: TextMessage) {
     "",
     wrap(utf8Base64(html)),
     `--${alternative}--`,
+    ...attachments.flatMap((file) => {
+      if (/["\r\n]/.test(file.filename) || /[\r\n]/.test(file.contentType)) throw new Error("Invalid attachment");
+      return [`--${mixed}`, `Content-Type: ${file.contentType}; name="${file.filename}"`, "Content-Transfer-Encoding: base64",
+        `Content-Disposition: attachment; filename="${file.filename}"`, "", wrap(base64(file.bytes))];
+    }),
+    ...(attachments.length ? [`--${mixed}--`] : []),
     "",
   ].join("\r\n");
 }

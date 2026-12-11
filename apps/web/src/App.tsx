@@ -3,6 +3,7 @@ import { StaffSignIn } from "./StaffSignIn";
 import { Invite, type Invitation } from "./Invite";
 import { PassPage, readPassToken } from "./PassPage";
 import { About, isAboutPath } from "./About";
+import { VerifyPage, isVerifyPath } from "./VerifyPage";
 
 export function App({ invitation }: { invitation?: Invitation }) {
   const pathname = typeof window === "undefined" ? "/" : window.location.pathname;
@@ -16,7 +17,7 @@ export function App({ invitation }: { invitation?: Invitation }) {
         </a>
       </header>
       <main className="event-shell">
-        {passToken ? <PassPage token={passToken} /> : isAboutPath(pathname) ? <About /> : invitation ? (
+        {passToken ? <PassPage token={passToken} /> : isVerifyPath(pathname) ? <VerifyPage pathname={pathname} /> : isAboutPath(pathname) ? <About /> : invitation ? (
           <Invite invitation={invitation} />
         ) : (
           <>

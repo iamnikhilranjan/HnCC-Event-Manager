@@ -43,7 +43,8 @@ export default defineConfig(({ command, mode }) => {
         },
         workbox: {
           globPatterns: ["**/*.{html,js,css,woff2,png}"],
-          globIgnores: ["**/workbox-*.js", "**/sw.js"],
+          // Certificate tools (PDF rendering) are admin-only and large: load on demand, never precache.
+          globIgnores: ["**/workbox-*.js", "**/sw.js", "**/Certificates-*.js", "**/pdf-*.js", "**/pdf.worker*"],
           directoryIndex: "",
           navigateFallback: null,
           skipWaiting: true,

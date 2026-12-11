@@ -16,5 +16,6 @@ export async function eventRequest<T>(projectUrl: string, headers: HeadersInit, 
     const failure: { code?: string; message?: string } = await response.json().catch(() => ({}));
     throw new ApiError(failure.code ?? "Event request failed", failure.message);
   }
-  return response.json();
+  const text = await response.text();
+  return (text ? JSON.parse(text) : undefined) as T;
 }
