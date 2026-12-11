@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { lazy, Suspense, useEffect, useState, type FormEvent } from "react";
 import { copy } from "./copy";
 import { AttendanceWindows } from "./AttendanceWindows";
 import { CreateEvent } from "./CreateEvent";
@@ -13,6 +13,8 @@ import { Dashboard } from "./Dashboard";
 import { AttendanceGrid } from "./AttendanceGrid";
 import { Reports } from "./Reports";
 import { AllEvents, type EventRow } from "./AllEvents";
+// pdf-lib, fontkit and PDF.js load only when Certificates is opened.
+const Certificates = lazy(() => import("./Certificates").then((module) => ({ default: module.Certificates })));
 import { Users } from "./Users";
 import { AuditLog } from "./AuditLog";
 import { SystemHealth } from "./SystemHealth";
@@ -23,7 +25,7 @@ type Event = {
   start_date?: string | null; end_date?: string | null; timezone?: string;
 };
 
-const sections = ["dashboard", "participants", "send", "scan", "attendance", "reports", "import", "settings"] as const;
+const sections = ["dashboard", "participants", "send", "certificates", "scan", "attendance", "reports", "import", "settings"] as const;
 type Section = typeof sections[number];
 const sectionPattern = sections.join("|");
 
@@ -65,6 +67,7 @@ export function EventVolunteers({ projectUrl, headers, admin }: {
   const [roster, setRoster] = useState<Roster>();
   const [eventId, setEventId] = useState("");
   const [section, setSection] = useState<Section>(urlSection);
+  const [sendStarter, setSendStarter] = useState<"lowAttendance">();
   const [page, setPage] = useState<Page | undefined>(() => admin ? urlPage() : undefined);
   const [creating, setCreating] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
@@ -134,6 +137,7 @@ export function EventVolunteers({ projectUrl, headers, admin }: {
     setPage(undefined);
     setSection(nextSection);
     setEventId(event.id);
+    setSendStarter(undefined);
     setSelected([]);
     setNotice("");
     if (event.slug && window.location.pathname !== eventUrl(event, nextSection)) {
@@ -212,6 +216,7 @@ export function EventVolunteers({ projectUrl, headers, admin }: {
     ["dashboard", copy.nav.dashboard],
     ["participants", copy.participants.title],
     ["send", copy.sendEmail.title],
+    ["certificates", copy.certificates.title],
     ["scan", copy.scanner.title],
     ["attendance", copy.nav.attendance],
     ["reports", copy.nav.reports],
@@ -323,7 +328,14 @@ export function EventVolunteers({ projectUrl, headers, admin }: {
         <Scanner key={eventId} eventId={eventId} projectUrl={projectUrl} headers={headers} />
       )}
       {showEvent && !archived && section === "send" && (
-        <SendEmail key={eventId} eventId={eventId} event={currentEvent} projectUrl={projectUrl} headers={headers} />
+        <SendEmail key={`${eventId}:${sendStarter ?? ""}`} eventId={eventId} event={currentEvent} starter={sendStarter}
+          projectUrl={projectUrl} headers={headers} />
+      )}
+      {showEvent && !archived && section === "certificates" && (
+        <Suspense fallback={<p role="status">{copy.certificates.loading}</p>}>
+          <Certificates key={eventId} eventId={eventId} projectUrl={projectUrl} headers={headers}
+            onRemind={() => { chooseEvent(currentEvent, "send"); setSendStarter("lowAttendance"); }} />
+        </Suspense>
       )}
       {showEvent && !archived && section === "import" && (
         <CsvMapping key={eventId} eventId={eventId} projectUrl={projectUrl} headers={headers} />

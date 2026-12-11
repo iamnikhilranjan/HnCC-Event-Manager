@@ -414,7 +414,7 @@ export const copy = {
   },
   sendEmail: {
     title: "Send email",
-    kinds: { qr: "QR passes", announcement: "Announcement", certificates: "Certificates" },
+    kinds: { qr: "QR passes", announcement: "Announcement" },
   },
   announcement: {
     title: "Announcement",

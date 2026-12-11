@@ -228,8 +228,8 @@ export function Certificates({ eventId, projectUrl, headers, onRemind }: {
   const current = previews?.[shown];
 
   return (
-    <section className="certificates" aria-labelledby="certificates-heading">
-      <h4 id="certificates-heading" className="visually-hidden">{messages.title}</h4>
+    <section className="participants certificates" aria-labelledby="certificates-heading">
+      <h4 id="certificates-heading">{messages.title}</h4>
       <p>{messages.intro(overview.certificate_days, overview.total_days)}</p>
       {error && <p role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}
