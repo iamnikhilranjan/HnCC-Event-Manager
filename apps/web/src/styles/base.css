@@ -1386,33 +1386,28 @@ fieldset {
 .session-chip,
 .attendance-pill {
   display: inline-block;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 0.15rem 0.7rem;
   color: var(--text);
-  font-size: 0.9rem;
-  line-height: 1.5;
+  font-size: 0.95rem;
+}
+
+.participant-profile__meta > * + *::before {
+  margin-inline-end: 0.5rem;
+  color: var(--text-faint);
+  content: "·";
 }
 
 .status-chip--approved,
 .attendance-pill.is-present {
-  border-color: var(--ok);
   color: var(--ok);
 }
 
 .status-chip--imported {
-  border-color: var(--warn);
   color: var(--warn);
 }
 
 .status-chip--rejected,
 .status-chip--withdrawn {
-  border-color: var(--error);
   color: var(--error);
-}
-
-.session-chip {
-  background: var(--surface);
 }
 
 .attendance-pill.is-absent {
@@ -1420,24 +1415,20 @@ fieldset {
 }
 
 .attendance-pill.is-future {
-  border-style: dashed;
   color: var(--text-faint);
 }
 
 .profile-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-  gap: 1rem;
-  margin-block: 1.5rem;
+  gap: 2.5rem 3rem;
+  margin-block: 2rem;
 }
 
+/* A plain section, as on the dashboard: heading, then content. No box. */
 .profile-card {
   box-sizing: border-box;
   min-inline-size: 0;
-  border: 1px solid var(--line-soft);
-  border-radius: 0.75rem;
-  padding: 1.25rem 1.5rem;
-  background: var(--surface);
 }
 
 .profile-card > h4,
@@ -1462,6 +1453,8 @@ fieldset {
 }
 
 details.profile-card > summary {
+  border-block-start: 1px solid var(--line-soft);
+  padding-block-start: 1rem;
   cursor: pointer;
 }
 
@@ -1472,12 +1465,6 @@ details.profile-card > summary h4 {
 
 details.profile-card[open] > summary {
   margin-block-end: 0.75rem;
-}
-
-.participant-profile__meter {
-  inline-size: 100%;
-  block-size: 0.6rem;
-  margin-block-end: 1rem;
 }
 
 .attendance-day {
@@ -1541,35 +1528,27 @@ details.profile-card[open] > summary {
 }
 
 .event-shell .send-qr__clear {
-  border: 1px solid var(--ok);
-  border-radius: 0.5rem;
-  padding: 0.75rem 1rem;
-  color: var(--ok);
-  font-size: 1rem;
+  color: var(--text-muted);
 }
 
+.send-qr__modes {
+  gap: 0;
+  max-inline-size: 48rem;
+}
+
+/* Rows like the dashboard tables: a thin line between rows, no boxes. */
 .send-qr__mode {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 1rem;
-  border: 1px solid var(--line-soft);
-  border-radius: 0.75rem;
-  padding: 0.9rem 1.25rem;
-  background: var(--surface);
+  border-block-end: 1px solid var(--line-soft);
+  padding: 0.85rem 0;
   cursor: pointer;
 }
 
-.send-qr__mode:hover {
-  background: var(--surface-hover);
-}
-
-.send-qr__mode.is-selected {
-  border-color: var(--cyan);
-}
-
-.send-qr__mode.is-risky.is-selected {
-  border-color: var(--warn);
+.send-qr__mode.is-risky .send-qr__mode-text strong {
+  color: var(--warn);
 }
 
 .send-qr__mode.is-empty {
@@ -1587,7 +1566,11 @@ details.profile-card[open] > summary {
 }
 
 .send-qr__count {
-  font-size: 1.5rem;
+  font-size: 1.25rem;
+}
+
+.send-qr__modes > .invite__form {
+  margin-block-start: 1.25rem;
 }
 
 .send-qr__session {
@@ -1616,4 +1599,139 @@ details.profile-card[open] > summary {
   .profile-card .participant-profile__details > div {
     grid-template-columns: 1fr;
   }
+}
+
+/* Send email: announcements, certificates. The kind switcher reuses the event tab pills. */
+.send-email__kinds {
+  margin-block: 0.5rem 1.5rem;
+}
+
+.announcement__compose {
+  display: grid;
+  gap: 2rem;
+  max-inline-size: 48rem;
+}
+
+.announcement__compose .profile-card > label,
+.announcement__group > label:not(.roster-option) {
+  display: grid;
+  gap: 0.5rem;
+  margin-block-start: 0.75rem;
+}
+
+.announcement__compose input:not([type="checkbox"]),
+.announcement__compose textarea {
+  box-sizing: border-box;
+  inline-size: 100%;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding: 0.65rem 0.9rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.announcement__compose textarea {
+  resize: vertical;
+}
+
+.announcement__compose input[type="number"] {
+  max-inline-size: 8rem;
+}
+
+.announcement__starters,
+.announcement__tokens {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-block: 0.75rem;
+  color: var(--text-muted);
+}
+
+.announcement__starters button,
+.announcement__tokens button {
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.announcement__starters button,
+.announcement__tokens button {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.2rem 0.7rem;
+  background: transparent;
+  color: var(--text);
+}
+
+.announcement__starters button:hover:not(:disabled),
+.announcement__tokens button:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+.announcement__audience {
+  margin: 0;
+}
+
+.announcement__audience legend {
+  float: left;
+  inline-size: 100%;
+  padding: 0;
+}
+
+.announcement__audience legend h4 {
+  margin: 0 0 0.5rem;
+}
+
+.announcement__group {
+  display: grid;
+  gap: 0.25rem;
+  margin-block-start: 1rem;
+  max-inline-size: 30rem;
+}
+
+.announcement__confirm {
+  display: grid;
+  gap: 0.75rem;
+  max-inline-size: none;
+  margin-block: 1rem;
+}
+
+.announcement__confirm > label {
+  max-inline-size: 25rem;
+}
+
+.announcement > h4 {
+  margin-block: 2rem 0.75rem;
+}
+
+.announcement__sent {
+  display: grid;
+  max-inline-size: 48rem;
+  padding: 0;
+  list-style: none;
+}
+
+.announcement__sent li {
+  display: grid;
+  gap: 0.25rem;
+  border-block-end: 1px solid var(--line-soft);
+  padding-block: 0.75rem;
+}
+
+.certificates {
+  display: grid;
+  gap: 2rem;
+}
+
+.certificates__steps {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.certificates__steps li {
+  display: grid;
+  gap: 0.15rem;
 }

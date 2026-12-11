@@ -6,7 +6,7 @@ import { CsvMapping } from "./CsvMapping";
 import { EventLifecycle } from "./EventLifecycle";
 import { InviteVolunteer } from "./InviteVolunteer";
 import { Participants } from "./Participants";
-import { SendQr } from "./SendQr";
+import { SendEmail } from "./SendEmail";
 import { Scanner } from "./Scanner";
 import { DayOverrides } from "./DayOverrides";
 import { Dashboard } from "./Dashboard";
@@ -211,7 +211,7 @@ export function EventVolunteers({ projectUrl, headers, admin }: {
   const tabs: [Section, string][] = currentEvent ? ([
     ["dashboard", copy.nav.dashboard],
     ["participants", copy.participants.title],
-    ["send", copy.sendQr.title],
+    ["send", copy.sendEmail.title],
     ["scan", copy.scanner.title],
     ["attendance", copy.nav.attendance],
     ["reports", copy.nav.reports],
@@ -323,7 +323,7 @@ export function EventVolunteers({ projectUrl, headers, admin }: {
         <Scanner key={eventId} eventId={eventId} projectUrl={projectUrl} headers={headers} />
       )}
       {showEvent && !archived && section === "send" && (
-        <SendQr key={eventId} eventId={eventId} event={currentEvent} projectUrl={projectUrl} headers={headers} />
+        <SendEmail key={eventId} eventId={eventId} event={currentEvent} projectUrl={projectUrl} headers={headers} />
       )}
       {showEvent && !archived && section === "import" && (
         <CsvMapping key={eventId} eventId={eventId} projectUrl={projectUrl} headers={headers} />

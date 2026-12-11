@@ -4,7 +4,8 @@
 import { AwsClient } from "npm:aws4fetch@1.0.20";
 import QRCode from "npm:qrcode@1.5.4";
 import {
-  DEFAULT_QR_TEMPLATE, base64, buildPassMessage, formatPassCode, renderTemplate,
+  DEFAULT_QR_TEMPLATE, announcementFooter, base64, buildPassMessage, buildTextMessage, formatPassCode,
+  renderAnnouncement, renderTemplate, type AttendanceSummary,
 } from "../../../packages/shared/passEmail.ts";
 import { qrMatrixPng } from "../../../packages/shared/qrPng.ts";
 
@@ -46,6 +47,7 @@ type Job = {
     reply_to: string | null; sender_name: string | null; daily_time: string | null;
   };
   template: { subject: string; body: string } | null;
+  attendance: AttendanceSummary | null;
 };
 type Outcome = { outcome: "sent" | "retry" | "rejected" | "failed"; messageId?: string; error?: string; stop?: boolean };
 
@@ -67,6 +69,22 @@ async function rpc<T>(name: string, body: object, authorization = `Bearer ${serv
 }
 
 async function render(job: Job) {
+  if (job.kind === "other") {
+    if (!job.template || !job.attendance) throw new Error("Announcement text is missing");
+    const extra = Object.fromEntries(Object.entries(job.participant.extra ?? {}).map(([key, value]) => [key, String(value ?? "")]));
+    const data = {
+      name: job.participant.name, participantCode: job.participant.participant_code, sessions: job.participant.sessions,
+      extra, eventName: job.event.name, venue: job.event.venue, startDate: job.event.start_date,
+      endDate: job.event.end_date, dailyTime: job.event.daily_time, attendance: job.attendance,
+    };
+    return buildTextMessage({
+      from: { name: job.event.sender_name ?? "Hackathon and Coding Club", email: sender! },
+      replyTo: job.event.reply_to, to: job.to,
+      subject: renderAnnouncement(job.template.subject, data), body: renderAnnouncement(job.template.body, data),
+      footer: announcementFooter(appOrigin),
+      headers: configSet && transport === "ses" ? { "X-SES-CONFIGURATION-SET": configSet } : undefined,
+    });
+  }
   if (job.kind !== "qr_pass" || !job.token) throw new Error(`Unsupported email kind ${job.kind}`);
   const passLink = `${appOrigin}/p/${job.token}`;
   const extra = Object.fromEntries(Object.entries(job.participant.extra ?? {}).map(([key, value]) => [key, String(value ?? "")]));

@@ -62,8 +62,6 @@ export function ProfileAttendance({ participantId, approved, editable, timezone,
         return (
           <>
             <p className="participant-profile__totals">{messages.totals(attended, elapsed, days.length)}</p>
-            <meter className="participant-profile__meter" min={0} max={days.length} value={attended}
-              aria-label={messages.totals(attended, elapsed, days.length)} />
           </>
         );
       })()}

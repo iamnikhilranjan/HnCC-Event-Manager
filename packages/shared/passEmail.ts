@@ -19,10 +19,10 @@ export const DEFAULT_QR_TEMPLATE = {
 const TOKEN_PATTERN = /\{\{\s*([^}]*?)\s*\}\}/g;
 
 /** Tokens in the text that are neither standard nor one of the event's extra fields. */
-export function unknownTokens(text: string, extraKeys: readonly string[]) {
+export function unknownTokens(text: string, extraKeys: readonly string[], tokens: readonly string[] = TEMPLATE_TOKENS) {
   const unknown = new Set<string>();
   for (const [, token] of text.matchAll(TOKEN_PATTERN)) {
-    const known = (TEMPLATE_TOKENS as readonly string[]).includes(token)
+    const known = tokens.includes(token)
       || (token.startsWith("extra.") && extraKeys.includes(token.slice(6)));
     if (!known) unknown.add(token);
   }
@@ -52,13 +52,16 @@ export function dateRange(start: string | null, end: string | null) {
 }
 
 export function renderTemplate(text: string, data: PassEmailData) {
-  const values: Record<string, string> = {
+  return fillTokens(text, {
     name: data.name, event_name: data.eventName, participant_code: data.participantCode,
     sessions: data.sessions.join(", "), date_range: dateRange(data.startDate, data.endDate),
     venue: data.venue ?? "", daily_time: data.dailyTime ?? "", pass_link: data.passLink,
-  };
+  }, data.extra);
+}
+
+function fillTokens(text: string, values: Record<string, string>, extra: Record<string, string>) {
   const value = (match: string, token: string) =>
-    token.startsWith("extra.") ? data.extra[token.slice(6)] ?? "" : values[token] ?? match;
+    token.startsWith("extra.") ? extra[token.slice(6)] ?? "" : values[token] ?? match;
   // A line whose placeholders are all empty ("Venue: {{venue}}" with no venue) is left out entirely.
   return text.split("\n").flatMap((line) => {
     const tokens = [...line.matchAll(TOKEN_PATTERN)];
@@ -184,4 +187,86 @@ export function buildPassMessage(message: PassMessage) {
     "",
   ];
   return lines.join("\r\n");
+}
+
+// Announcements (Send email → Announcement): admin-written text to filtered participants, with
+// optional attendance tokens. No QR and no pass link: those only travel in QR pass emails.
+
+export const ANNOUNCEMENT_TOKENS = [
+  "name", "event_name", "participant_code", "sessions", "date_range", "venue", "daily_time",
+  "days_attended", "days_so_far", "total_days", "attendance_percent", "attendance_days", "certificate_days",
+] as const;
+
+export type AttendanceSummary = {
+  days_attended: number; days_so_far: number; total_days: number; certificate_days: number;
+  days: { day_no: number; present: boolean }[];
+};
+
+export type AnnouncementData = Omit<PassEmailData, "passLink"> & { attendance: AttendanceSummary };
+
+export function renderAnnouncement(text: string, data: AnnouncementData) {
+  const { attendance } = data;
+  return fillTokens(text, {
+    name: data.name, event_name: data.eventName, participant_code: data.participantCode,
+    sessions: data.sessions.join(", "), date_range: dateRange(data.startDate, data.endDate),
+    venue: data.venue ?? "", daily_time: data.dailyTime ?? "",
+    days_attended: String(attendance.days_attended), days_so_far: String(attendance.days_so_far),
+    total_days: String(attendance.total_days), certificate_days: String(attendance.certificate_days),
+    attendance_percent: attendance.days_so_far
+      ? `${Math.round((100 * attendance.days_attended) / attendance.days_so_far)}%` : "",
+    attendance_days: attendance.days.map(({ day_no, present }) => `Day ${day_no}: ${present ? "Present" : "Absent"}`).join("\n"),
+  }, data.extra);
+}
+
+/** The line the system adds under every announcement; the admin cannot remove it. */
+export function announcementFooter(appOrigin: string) {
+  return `You received this because you registered for this event with the ${CLUB}. `
+    + `Questions, or to stop these emails: ${CLUB_EMAIL}. About and privacy: ${new URL("/about", appOrigin).href}`;
+}
+
+export type TextMessage = {
+  from: { name: string | null; email: string };
+  replyTo?: string | null;
+  to: string;
+  subject: string;
+  body: string;
+  footer: string;
+  headers?: Record<string, string>;
+  boundary?: string;
+};
+
+/** multipart/alternative[text, html] with the footer under the admin's text. */
+export function buildTextMessage(message: TextMessage) {
+  const alternative = `=_a${message.boundary ?? crypto.randomUUID().replace(/-/g, "")}`;
+  const text = `${message.body}\n\n${message.footer}\n`;
+  const paragraphs = message.body.split(/\n{2,}/).map((paragraph) =>
+    `<p style="margin:0 0 16px">${escapeHtml(paragraph).replace(/\n/g, "<br>")}</p>`).join("");
+  const html = `<!doctype html><html><body style="margin:0;padding:24px;background:#ffffff;color:#000000;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5">`
+    + paragraphs + `<p style="margin:24px 0 0;font-size:13px;color:#444444">${escapeHtml(message.footer)}</p></body></html>`;
+  const extra = Object.entries(message.headers ?? {}).map(([key, value]) => {
+    if (/[\r\n:]/.test(key) || /[\r\n]/.test(value)) throw new Error("Invalid header");
+    return `${key}: ${value}`;
+  });
+  return [
+    `From: ${address(message.from.name, message.from.email)}`,
+    `To: ${address(null, message.to)}`,
+    ...(message.replyTo ? [`Reply-To: ${address(null, message.replyTo)}`] : []),
+    `Subject: ${header(message.subject.replace(/[\r\n]+/g, " "))}`,
+    "MIME-Version: 1.0",
+    ...extra,
+    `Content-Type: multipart/alternative; boundary="${alternative}"`,
+    "",
+    `--${alternative}`,
+    "Content-Type: text/plain; charset=UTF-8",
+    "Content-Transfer-Encoding: base64",
+    "",
+    wrap(utf8Base64(text)),
+    `--${alternative}`,
+    "Content-Type: text/html; charset=UTF-8",
+    "Content-Transfer-Encoding: base64",
+    "",
+    wrap(utf8Base64(html)),
+    `--${alternative}--`,
+    "",
+  ].join("\r\n");
 }
