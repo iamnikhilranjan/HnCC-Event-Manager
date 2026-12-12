@@ -3,7 +3,7 @@ import { copy } from "./copy";
 import { ApiError, eventRequest } from "./eventApi";
 import { runEmailWorker } from "./SendQr";
 import {
-  ANNOUNCEMENT_TOKENS, renderAnnouncement, unknownTokens, type AttendanceSummary,
+  ANNOUNCEMENT_TOKENS, announcementFooter, renderAnnouncement, unknownTokens, type AttendanceSummary,
 } from "../../../packages/shared/passEmail";
 
 const messages = copy.announcement;
@@ -15,10 +15,37 @@ type Context = {
   items: { id: string; subject: string; created_at: string; by: string | null; recipients: number; states: Record<string, number> }[];
 };
 type Preview = { count: number; sample: string | null; skipped: { id: string; participant_code: string; name: string; reason: string }[] };
+type ScheduleDay = { day_no: number; timezone: string; opens_local: string | null; closes_local: string | null };
 type Sample = {
   name: string; participant_code: string; sessions: string[]; attendance: AttendanceSummary;
   event: { name: string; venue: string | null; start_date: string | null; end_date: string | null };
 };
+
+/** "YYYY-MM-DDTHH:MM" for now in the event's timezone, comparable with attendance_schedule's local times. */
+function localNow(timezone: string) {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date()).replace(" ", "T");
+}
+
+/** The email as the participant sees it: subject, their text with details filled in, and the fixed footer. */
+function EmailPreview({ sample, subject, body }: { sample: Sample; subject: string; body: string }) {
+  const data = {
+    name: sample.name, participantCode: sample.participant_code, sessions: sample.sessions, extra: {},
+    eventName: sample.event.name, venue: sample.event.venue, startDate: sample.event.start_date,
+    endDate: sample.event.end_date, dailyTime: null, attendance: sample.attendance,
+  };
+  const paragraphs = renderAnnouncement(body, data).split(/\n{2,}/);
+  return (
+    <div className="email-template__preview announcement__email">
+      <p className="announcement__email-meta">
+        <span>{messages.previewTo(sample.name)}</span>
+        <strong>{renderAnnouncement(subject, data) || messages.noSubject}</strong>
+      </p>
+      {paragraphs.map((paragraph, index) => <p key={index} className="email-template__text">{paragraph}</p>)}
+      <p className="announcement__email-footer">{announcementFooter(window.location.origin)}</p>
+    </div>
+  );
+}
 
 export function Announcement({ eventId, starter, projectUrl, headers }: {
   eventId: string; starter?: "lowAttendance"; projectUrl: string; headers: HeadersInit;
@@ -30,6 +57,9 @@ export function Announcement({ eventId, starter, projectUrl, headers }: {
   const [audience, setAudience] = useState<Audience>({ sessions: [], attendance: "any" });
   const [preview, setPreview] = useState<Preview>();
   const [sample, setSample] = useState<Sample>();
+  const [showPreview, setShowPreview] = useState(false);
+  const [previewNote, setPreviewNote] = useState("");
+  const [schedule, setSchedule] = useState<ScheduleDay[]>([]);
   const [busy, setBusy] = useState(false);
   const [running, setRunning] = useState(false);
   const [notice, setNotice] = useState("");
@@ -45,6 +75,10 @@ export function Announcement({ eventId, starter, projectUrl, headers }: {
     }
   }, [eventId, headers, projectUrl]);
   useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void eventRequest<ScheduleDay[]>(projectUrl, headers, "rpc/attendance_schedule", { p_event_id: eventId })
+      .then(setSchedule).catch(() => setSchedule([]));
+  }, [eventId, headers, projectUrl]);
   // Opened from Certificates → "Remind": prefill the low-attendance message and filter once.
   const prefilled = useRef(false);
   useEffect(() => {
@@ -60,11 +94,34 @@ export function Announcement({ eventId, starter, projectUrl, headers }: {
   const canSend = context.status === "open" || context.status === "closed";
   const daysOpen = Math.max(context.days_so_far, 1);
   const unknown = unknownTokens(`${subject}\n${body}`, [], ANNOUNCEMENT_TOKENS);
+  // A day counts as held from the moment its window opens, so anyone not scanned yet today reads "Absent".
+  const openDay = schedule.find((day) => day.opens_local && day.closes_local
+    && day.opens_local <= localNow(day.timezone) && localNow(day.timezone) < day.closes_local);
+  const usesAttendance = /\{\{\s*(days_attended|days_so_far|attendance_percent|attendance_days)\s*\}\}/.test(`${subject}\n${body}`)
+    || audience.attendance !== "any";
 
   function change(next: Partial<Audience>) {
     setAudience((current) => ({ ...current, ...next }));
     setPreview(undefined);
     setNotice("");
+    setShowPreview(false);
+  }
+
+  // Loads one person who matches the filters; the preview then follows the text as it is typed.
+  async function openPreview() {
+    setPreviewNote("");
+    try {
+      const result = await eventRequest<Preview>(projectUrl, headers, "rpc/admin_announcement_preview",
+        { p_event_id: eventId, p_audience: payload() });
+      if (!result.sample) {
+        setPreviewNote(messages.nobody);
+        return;
+      }
+      setSample(await eventRequest<Sample>(projectUrl, headers, "rpc/admin_announcement_sample", { p_participant_id: result.sample }));
+      setShowPreview(true);
+    } catch {
+      setPreviewNote(messages.previewError);
+    }
   }
 
   function applyStarter(kind: keyof typeof messages.starters) {
@@ -138,18 +195,6 @@ export function Announcement({ eventId, starter, projectUrl, headers }: {
     }
   }
 
-  const rendered = sample && {
-    subject: renderAnnouncement(subject, {
-      name: sample.name, participantCode: sample.participant_code, sessions: sample.sessions, extra: {},
-      eventName: sample.event.name, venue: sample.event.venue, startDate: sample.event.start_date,
-      endDate: sample.event.end_date, dailyTime: null, attendance: sample.attendance,
-    }),
-    body: renderAnnouncement(body, {
-      name: sample.name, participantCode: sample.participant_code, sessions: sample.sessions, extra: {},
-      eventName: sample.event.name, venue: sample.event.venue, startDate: sample.event.start_date,
-      endDate: sample.event.end_date, dailyTime: null, attendance: sample.attendance,
-    }),
-  };
   const when = (iso: string) => new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
 
   return (
@@ -186,6 +231,23 @@ export function Announcement({ eventId, starter, projectUrl, headers }: {
             </div>
             {!!unknown.length && <p role="alert">{copy.emailTemplate.unknown(unknown)}</p>}
             <small className="participant-profile__muted">{messages.footerNote}</small>
+            <div className="announcement__preview">
+              {showPreview && sample ? (
+                <>
+                  <div className="announcement__preview-head">
+                    <strong>{messages.previewTitle}</strong>
+                    <button type="button" className="participants__link" onClick={() => void openPreview()}>{messages.previewRefresh}</button>
+                    <button type="button" className="participants__link" onClick={() => setShowPreview(false)}>{messages.previewHide}</button>
+                  </div>
+                  <p className="participant-profile__muted">{messages.previewNote}</p>
+                  <EmailPreview sample={sample} subject={subject} body={body} />
+                </>
+              ) : (
+                <button type="button" className="mfa__secondary" disabled={busy || !body.trim() || !!unknown.length}
+                  onClick={() => void openPreview()}>{messages.previewButton}</button>
+              )}
+              {previewNote && <p role="status">{previewNote}</p>}
+            </div>
           </div>
 
           <fieldset className="profile-card announcement__audience" disabled={busy || !!preview}>
@@ -234,6 +296,11 @@ export function Announcement({ eventId, starter, projectUrl, headers }: {
             </div>
           </fieldset>
 
+          {openDay && usesAttendance && (
+            <p className="announcement__warning" role="note">
+              {messages.dayOpen(openDay.day_no, openDay.closes_local!.slice(11), openDay.closes_local!.slice(0, 10) !== localNow(openDay.timezone).slice(0, 10))}
+            </p>
+          )}
           {!preview && (
             <div className="invite__form">
               <button type="submit" disabled={busy || !subject.trim() || !body.trim() || !!unknown.length}>
@@ -256,13 +323,10 @@ export function Announcement({ eventId, starter, projectUrl, headers }: {
               </ul>
             </details>
           )}
-          {rendered && (
+          {sample && (
             <>
-              <p className="participant-profile__muted">{messages.previewFor(sample!.name)}</p>
-              <div className="email-template__preview">
-                <p><strong>{rendered.subject}</strong></p>
-                <p className="email-template__text">{rendered.body}</p>
-              </div>
+              <p className="participant-profile__muted">{messages.previewFor(sample.name)}</p>
+              <EmailPreview sample={sample} subject={subject} body={body} />
             </>
           )}
           {preview.count > 50 && (

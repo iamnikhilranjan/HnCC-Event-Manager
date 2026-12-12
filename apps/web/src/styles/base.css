@@ -1604,6 +1604,56 @@ details.profile-card[open] > summary {
   margin-block: 0.5rem 1.5rem;
 }
 
+.announcement__preview {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  margin-block-start: 1.5rem;
+  padding-block-start: 1.5rem;
+  border-block-start: 1px solid var(--line-soft);
+}
+
+.announcement__preview-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: baseline;
+}
+
+.announcement__email {
+  box-sizing: border-box;
+  inline-size: 100%;
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.5;
+}
+
+.announcement__email p {
+  margin: 0 0 1rem;
+}
+
+.announcement__email-meta {
+  display: grid;
+  gap: 0.25rem;
+  padding-block-end: 0.75rem;
+  border-block-end: 1px solid #dddddd;
+}
+
+.announcement__email-meta span {
+  color: #444444;
+  font-size: 0.875rem;
+}
+
+.announcement__email .announcement__email-footer {
+  margin: 1.5rem 0 0;
+  color: #444444;
+  font-size: 0.8125rem;
+}
+
+.announcement .announcement__warning {
+  margin: 0;
+  color: var(--warn);
+}
+
 .announcement__compose {
   display: grid;
   gap: 2rem;
